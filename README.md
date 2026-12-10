@@ -1,0 +1,21 @@
+# Luz Viva — medidor de agitação com laser
+
+Aplicativo web para uso escolar que mede a "agitação" de amostras (fermento, esmalte secando, água com leite etc.) a partir de vídeos de um laser verde gravados com o celular, usando a técnica de biospeckle (speckle dinâmico).
+
+## Como usar
+
+Abra o site no navegador do celular (Chrome ou Safari), grave primeiro uma **referência** (algo parado) e depois as amostras. Tudo é calculado no próprio aparelho: nenhum vídeo é enviado para a internet.
+
+## O que o app calcula
+
+- **Nota de agitação (0–100):** média do método de Fujii, |Iₖ − Iₖ₊₁| / (Iₖ + Iₖ₊₁), sobre a área marcada.
+- **Mapa de agitação:** o mesmo cálculo, pixel a pixel.
+- **Fita do tempo (THSP), momento de inércia e média das diferenças absolutas:** na seção "Para o professor".
+
+## Referências
+
+- Fujii, H. et al. *Evaluation of blood flow by laser speckle image sensing. Part 1*. Applied Optics 26(24), 5321–5325 (1987). DOI 10.1364/AO.26.005321
+- Zdunek, A. et al. *The biospeckle method for the investigation of agricultural crops: A review*. Optics and Lasers in Engineering 52, 276–285 (2014). DOI 10.1016/j.optlaseng.2013.06.017
+- Braga, R. A. et al. *Dynamic laser speckle analyzed considering inhomogeneities in the biological sample*. J. Biomed. Opt. 22(4), 045010 (2017).
+
+Versão beta. Produto educacional em desenvolvimento no Mestrado Nacional Profissional em Ensino de Física (MNPEF/PROFIS).
