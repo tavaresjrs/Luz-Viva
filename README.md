@@ -4,7 +4,12 @@ Aplicativo web para uso escolar que mede a "agitação" de amostras (fermento, e
 
 ## Como usar
 
-Abra o site no navegador do celular (Chrome ou Safari), grave primeiro uma **referência** (algo parado) e depois as amostras. Tudo é calculado no próprio aparelho: nenhum vídeo é enviado para a internet.
+Abra o site no navegador do celular (Chrome ou Safari). Meça primeiro uma **referência** (algo parado) e depois as amostras, de um destes jeitos:
+
+- **Medir com a câmera (ao vivo):** o app abre a câmera traseira, tenta travar brilho, foco e cor (quando o celular permite) e mostra quatro medidores antes da medida: luz, branco demais, pontinhos e "tudo firme?". Quando o celular permite, aparecem controles de brilho e zoom.
+- **Escolher vídeo gravado:** para vídeos feitos com o app da câmera.
+
+Tudo é calculado no próprio aparelho: nenhum vídeo é enviado para a internet. Depois de aberto uma vez com internet, o site fica guardado e **funciona sem rede**. Em aparelhos mais simples, o app usa uma área menor e lê o vídeo mais devagar.
 
 ## O que o app calcula
 

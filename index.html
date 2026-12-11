@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luz Viva — medidor de agitação</title>
 <meta name="claude:search" content="Aplicativo escolar colorido que mede a agitação de amostras a partir de vídeos de um laser verde gravados com o celular. Tem um laboratório interativo de pontinhos de luz, um agitômetro com ponteiro, palpite antes da medida, mapa de agitação e comparação entre amostras. Também conhecido como análise de biospeckle ou speckle dinâmico.">
+<meta name="theme-color" content="#0b4a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -76,6 +80,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-within,
 .prog{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--laser),var(--calm));transition:width .2s}
 .hidden{display:none!important}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.mt{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;background:var(--soft);border-radius:14px;padding:8px 12px;font-size:14px}
+.mt i{grid-row:span 2;width:18px;height:18px;border-radius:50%;background:var(--line)}
+.mt b{font-size:15px}.mt span{color:var(--mut)}
+.mt[data-l="0"] i{background:var(--calm)}.mt[data-l="1"] i{background:var(--mid)}.mt[data-l="2"] i{background:var(--hot)}
+.chip{display:inline-block;background:rgba(54,242,143,.16);color:#bdeccf;border:1px solid rgba(54,242,143,.4);border-radius:999px;padding:2px 12px;font-size:14px;margin:-8px 0 14px}
+.count{font-size:22px}
 .res{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 @media(min-width:760px){.res{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .gauge{position:relative;max-width:360px}
@@ -119,7 +130,7 @@ th:first-child,td:first-child{text-align:left}
 <canvas id="fx" aria-hidden="true"></canvas>
 <header class="hero">
   <div class="hero-in">
-    <div><h1>Luz Viva</h1><p>Um laser verde e o seu celular viram um medidor de movimentos pequenos demais para o olho ver.</p></div>
+    <div><h1>Luz Viva</h1><p>Um laser verde e o seu celular viram um medidor de movimentos pequenos demais para o olho ver.</p><span id="offl" class="chip hidden">✓ Funciona sem internet neste aparelho</span></div>
     <svg viewBox="0 0 420 200" aria-hidden="true">
       <rect x="20" y="160" width="380" height="12" rx="6" fill="#06301f"/>
       <rect x="62" y="118" width="12" height="42" fill="#2a8f61"/><rect x="48" y="154" width="40" height="8" rx="3" fill="#2a8f61"/>
@@ -165,8 +176,8 @@ th:first-child,td:first-child{text-align:left}
 <section class="card" id="s-new">
   <h2>Nova medida</h2>
   <ol class="steps" aria-label="Passos">
-    <li class="step on" id="st1"><b>1</b>Grave</li>
-    <li class="step" id="st2"><b>2</b>Escolha o vídeo</li>
+    <li class="step on" id="st1"><b>1</b>Prepare</li>
+    <li class="step" id="st2"><b>2</b>Câmera ou vídeo</li>
     <li class="step" id="st3"><b>3</b>Ache a luz</li>
     <li class="step" id="st4"><b>4</b>Palpite e meça</li>
   </ol>
@@ -177,7 +188,8 @@ th:first-child,td:first-child{text-align:left}
       <li>Apague as luzes da sala ou cubra a bancada.</li>
       <li>Ligue o laser e veja se o ponto verde aparece na tela, sem ficar todo branco.</li>
       <li>Se der, <b>trave o brilho e o foco</b> da câmera. Em muitos celulares, basta tocar e segurar na tela sobre o ponto de luz.</li>
-      <li>Grave <b>pelo menos 10 segundos</b> sem mexer em nada.</li>
+      <li>O jeito mais fácil: toque em <b>Medir com a câmera</b>. O app tenta travar o brilho e o foco sozinho e mostra se está tudo pronto.</li>
+      <li>Se for gravar com o app da câmera, grave <b>pelo menos 10 segundos</b> sem mexer em nada.</li>
       <li><b>Nunca olhe direto para o laser</b> nem aponte para os olhos de ninguém.</li>
     </ol>
     <p class="mut">Comece sempre pela <b>referência</b>: algo que fica totalmente parado, como a peça da bancada ou um papel.</p>
@@ -188,7 +200,8 @@ th:first-child,td:first-child{text-align:left}
   </div>
   <label class="tog"><input type="checkbox" id="isref"> Esta gravação é a referência (algo parado)</label>
   <div class="row">
-    <label class="btn pri" for="file">Escolher vídeo<input type="file" id="file" accept="video/*" class="hidden"></label>
+    <button class="pri" id="camBtn">📷 Medir com a câmera</button>
+    <label class="btn" for="file">Escolher vídeo gravado<input type="file" id="file" accept="video/*" class="hidden"></label>
     <span id="fname" class="mut">Nenhum vídeo escolhido</span>
   </div>
   <div id="pick" class="hidden">
@@ -196,6 +209,20 @@ th:first-child,td:first-child{text-align:left}
     <div class="prev" id="prev"><canvas id="pc"></canvas></div>
     <p class="mut" id="pnote"></p>
     <div class="row"><button id="auto">Achar a luz sozinho</button></div>
+    <div id="liveBar" class="hidden">
+      <div class="meters" aria-live="polite">
+        <div class="mt" id="mLuz"><i></i><b>Luz</b><span>…</span></div>
+        <div class="mt" id="mEst"><i></i><b>Branco demais?</b><span>…</span></div>
+        <div class="mt" id="mPon"><i></i><b>Pontinhos</b><span>…</span></div>
+        <div class="mt" id="mFir"><i></i><b>Tudo firme?</b><span>…</span></div>
+      </div>
+      <p class="mut" id="lockinfo"></p>
+      <div class="row">
+        <label class="f hidden" id="expoW">Brilho da câmera<input type="range" id="expo" min="0" max="1000" value="500"></label>
+        <label class="f hidden" id="zoomW">Zoom (deixa os pontinhos maiores)<input type="range" id="zoom" min="0" max="1000" value="0"></label>
+      </div>
+      <div class="row"><button id="relock">Ajustar a câmera de novo</button><button id="camStop">Fechar a câmera</button></div>
+    </div>
     <h3>Seu palpite: como esta amostra vai estar?</h3>
     <div class="guess" role="group" aria-label="Palpite">
       <button class="g0" data-g="0" aria-pressed="false">Calma</button><button class="g1" data-g="1" aria-pressed="false">Média</button><button class="g2" data-g="2" aria-pressed="false">Agitada</button>
@@ -266,6 +293,7 @@ th:first-child,td:first-child{text-align:left}
       <label class="f" style="flex:0 1 220px">Quadros por medida<select id="nmax"><option>128</option><option selected>256</option><option>512</option></select></label>
     </div>
     <p class="mut">Nota de agitação = 200 × média de |I<sub>k</sub>−I<sub>k+1</sub>|/(I<sub>k</sub>+I<sub>k+1</sub>) sobre os pixels com brilho médio ≥ 15 (método de Fujii, escala 0–100). Zonas: calmo &lt; 15, médio 15–45, agitado ≥ 45 (limites provisórios). MI = momento de inércia e DAM = média das diferenças absolutas, ambos da matriz de co-ocorrência do THSP (512 pixels). Contraste = σ/μ temporal médio. Na comparação "× referência", uma referência com nota abaixo de 1 é contada como 1, para a razão não explodir. O Laboratório de pontinhos é uma simulação (laser: soma de 40 ondas com fases que mudam aos poucos; lanterna: média de vários padrões sorteados a cada quadro, como faz a luz sem coerência), não uma medida.</p>
+    <p class="mut">Câmera ao vivo: o app pede a câmera traseira (1280×720, 30 quadros/s), espera 1,5 s para ela se ajustar e então tenta travar exposição, foco e balanço de branco (nem todo celular ou navegador permite; o app mostra o que conseguiu travar). Os medidores olham só o quadrado: luz = brilho médio; branco demais = parte com brilho ≥ 250; pontinhos = contraste espacial σ/μ e semelhança entre pixels vizinhos (se os vizinhos forem quase independentes, os pontinhos estão menores que um pixel e o zoom ajuda); tudo firme = variação do brilho e do centro da luz nos últimos 4 s. Os limites dos medidores são provisórios. Em aparelhos mais simples o app usa um quadrado menor (até 128 pixels) e lê o vídeo mais devagar. Depois de aberto uma vez com internet, o site fica guardado no aparelho e funciona sem rede.</p>
     <div class="scroll"><table id="tbl"></table></div>
     <div class="row"><button id="copy">Copiar tabela (para planilha)</button><button id="dl" class="hidden">Baixar CSV</button><span id="copied" class="mut"></span></div>
   </details>
@@ -311,6 +339,8 @@ self.postMessage({agit:Math.min(100,200*fmean),fujii:fmean,im,avd,contr:nv?cs/nv
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LOW=(navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=4;
+let busyNow=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(x,d=0)=>Number(x).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fmin=m=>fmt(m,Number.isInteger(m)?0:1);
@@ -360,7 +390,7 @@ const lab=(()=>{
     $('#labtxt').textContent=mode==='lanterna'?'Com a lanterna quase não há pontinhos: a luz fica lisa e o app não consegue medir quase nada.':`Nota parecida com ${fmt(score)} de 100 (${ZN[zone(score)].n.toLowerCase()}).`;
   }
   let last=0;
-  function loop(t){if(run&&vis&&t-last>55){last=t;frame()}requestAnimationFrame(loop)}
+  function loop(t){if(run&&vis&&!busyNow&&!document.hidden&&t-last>(LOW?110:55)){last=t;frame()}requestAnimationFrame(loop)}
   frame();requestAnimationFrame(loop);
   new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(cv);
   $('#labp').textContent=run?'Pausar':'Animar';
@@ -382,47 +412,49 @@ function confetti(){
 /* ---------- Vídeo ---------- */
 const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.setAttribute('muted','');
 v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(v);
-let show=null,gain=1;
+let show=null,gain=1,SV=v;
+const boxMax=()=>LOW?128:200;
 const nextFrame=()=>new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;v.pause();res()}};setTimeout(fin,1500);
   if('requestVideoFrameCallback' in HTMLVideoElement.prototype){v.requestVideoFrameCallback(()=>setTimeout(fin,30));v.play().catch(fin)}else setTimeout(fin,300)});
-async function snap(){px.drawImage(v,0,0,pc.width,pc.height);const f=px.getImageData(0,0,pc.width,pc.height),h=new Uint32Array(256);for(let i=opt.chan;i<f.data.length;i+=4)h[f.data[i]]++;let n=f.data.length/4*0.005,mx=255;while(mx>0&&(n-=h[mx])>0)mx--;return[f,mx]}
+async function snap(){px.drawImage(SV,0,0,pc.width,pc.height);const f=px.getImageData(0,0,pc.width,pc.height),h=new Uint32Array(256);for(let i=opt.chan;i<f.data.length;i+=4)h[f.data[i]]++;let n=f.data.length/4*0.005,mx=255;while(mx>0&&(n-=h[mx])>0)mx--;return[f,mx]}
 let url=null,start=0,box=null,frame=null,guess=null;
 const pc=$('#pc'),px=pc.getContext('2d',{willReadFrequently:true});
 const once=(el,ev)=>new Promise((res,rej)=>{const ok=()=>{el.removeEventListener(ev,ok);el.removeEventListener('error',bad);res()};const bad=()=>{el.removeEventListener(ev,ok);el.removeEventListener('error',bad);rej(new Error('video'))};el.addEventListener(ev,ok);el.addEventListener('error',bad)});
 const showErr=m=>{const e=$('#err');e.textContent=m;e.classList.toggle('hidden',!m)};
 
 $('#file').onchange=async e=>{
-  const fl=e.target.files[0];if(!fl)return;showErr('');setStep(2);
+  const fl=e.target.files[0];if(!fl)return;showErr('');if(stream)stopCam(true);SV=v;setStep(2);
   $('#fname').textContent=fl.name;
   if(!$('#nm').value.trim())$('#nm').value=$('#isref').checked?'Referência':fl.name.replace(/\.[^.]+$/,'').slice(0,40);
   if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(fl);v.src=url;
   try{await once(v,'loadedmetadata');start=v.duration>3?0.5:0;v.currentTime=start;await once(v,'seeked');await nextFrame()}
   catch(_){showErr('Não consegui abrir este vídeo. Tente gravar de novo no formato normal da câmera (MP4).');return}
-  const sc=Math.min(1,900/v.videoWidth);pc.width=Math.round(v.videoWidth*sc);pc.height=Math.round(v.videoHeight*sc);
+  const sc=Math.min(1,(LOW?640:900)/v.videoWidth);pc.width=Math.round(v.videoWidth*sc);pc.height=Math.round(v.videoHeight*sc);
   let [f,mx]=await snap();
   for(let t=0;t<3&&mx<4;t++){await nextFrame();[f,mx]=await snap()}
   frame=f;gain=mx>0?Math.min(10,220/mx):1;if(gain<1.3)gain=1;
   show=new ImageData(new Uint8ClampedArray(f.data),f.width,f.height);if(gain>1)for(let i=0;i<show.data.length;i++)if(i%4!==3)show.data[i]=f.data[i]*gain;
   v.currentTime=start;
   $('#pnote').textContent=mx<4?'Não consegui mostrar a imagem deste vídeo aqui, mas a medida ainda pode funcionar. Se o resultado der erro, abra o app no navegador Chrome.':gain>1?'A imagem foi clareada só aqui na tela para você achar o ponto de luz. A medida usa o vídeo original.':'';
-  const S=Math.max(32,Math.min(200,Math.floor(Math.min(v.videoWidth,v.videoHeight)/3)));
+  const S=Math.max(32,Math.min(boxMax(),Math.floor(Math.min(v.videoWidth,v.videoHeight)/3)));
   box={s:S,x:0,y:0};autoFind();$('#pick').classList.remove('hidden');setStep(3);
 };
 function drawPrev(){
-  if(!frame)return;px.putImageData(show||frame,0,0);const k=pc.width/v.videoWidth;
+  if(SV===cam){if(!cam.videoWidth)return;px.drawImage(cam,0,0,pc.width,pc.height)}else{if(!frame)return;px.putImageData(show||frame,0,0)}const k=pc.width/SV.videoWidth;
   px.lineWidth=Math.max(3,pc.width/200);px.strokeStyle='#36f28f';px.setLineDash([12,8]);px.strokeRect(box.x*k,box.y*k,box.s*k,box.s*k);px.setLineDash([]);
 }
 function autoFind(){
-  const W=pc.width,H=pc.height,d=frame.data,k=W/v.videoWidth,b=Math.max(4,Math.round(box.s*k)),ch=opt.chan;
+  if(SV===cam){px.drawImage(cam,0,0,pc.width,pc.height);frame=px.getImageData(0,0,pc.width,pc.height)}
+  if(!frame)return;const W=pc.width,H=pc.height,d=frame.data,k=W/SV.videoWidth,b=Math.max(4,Math.round(box.s*k)),ch=opt.chan;
   const I=new Float64Array((W+1)*(H+1));
   for(let y=0;y<H;y++){let r=0;for(let x=0;x<W;x++){r+=d[(y*W+x)*4+ch];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+r}}
   let best=-1,bx=0,by=0;const st=Math.max(2,b>>3);
   for(let y=0;y+b<=H;y+=st)for(let x=0;x+b<=W;x+=st){const s=I[(y+b)*(W+1)+x+b]-I[y*(W+1)+x+b]-I[(y+b)*(W+1)+x]+I[y*(W+1)+x];if(s>best){best=s;bx=x;by=y}}
   place(bx/k,by/k);
 }
-function place(x,y){box.x=Math.round(Math.max(0,Math.min(v.videoWidth-box.s,x)));box.y=Math.round(Math.max(0,Math.min(v.videoHeight-box.s,y)));drawPrev()}
+function place(x,y){box.x=Math.round(Math.max(0,Math.min(SV.videoWidth-box.s,x)));box.y=Math.round(Math.max(0,Math.min(SV.videoHeight-box.s,y)));drawPrev()}
 let drag=false;
-const mv=e=>{const r=pc.getBoundingClientRect(),k=v.videoWidth/r.width;place((e.clientX-r.left)*k-box.s/2,(e.clientY-r.top)*k-box.s/2)};
+const mv=e=>{const r=pc.getBoundingClientRect(),k=SV.videoWidth/r.width;place((e.clientX-r.left)*k-box.s/2,(e.clientY-r.top)*k-box.s/2)};
 pc.addEventListener('pointerdown',e=>{drag=true;pc.setPointerCapture(e.pointerId);mv(e)});
 pc.addEventListener('pointermove',e=>{if(drag)mv(e)});
 pc.addEventListener('pointerup',()=>{drag=false});
@@ -455,11 +487,19 @@ function run(g){return new Promise(res=>{const w=new Worker(URL.createObjectURL(
 const toURL=(rgba,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(rgba,w,h),0,0);return c.toDataURL('image/png')};
 
 $('#go').onclick=async()=>{
-  if(!box)return;showErr('');$('#go').disabled=true;$('#auto').disabled=true;$('#busy').classList.remove('hidden');setStep(4);
+  if(!box)return;showErr('');$('#go').disabled=true;$('#auto').disabled=true;$('#busy').classList.remove('hidden');setStep(4);busyNow=true;
+  const live=SV===cam;
   try{
+    let g;
+    if(live){
+      for(let c=3;c>0;c--){$('#pt').innerHTML=`<span class="count">Mãos longe da mesa! Começando em ${c}…</span>`;await new Promise(r=>setTimeout(r,1000))}
+      $('#pt').textContent='Medindo ao vivo… ninguém encosta na mesa.';
+      g=await grabLive();
+    }else{
     $('#pt').textContent='Lendo o vídeo… não feche esta tela.';
-    let g=await grab(1);
+    g=await grab(LOW?0.5:1);
     if(g.drops/Math.max(1,g.N)>0.05&&g.N>=16){$('#pt').textContent='Lendo de novo, mais devagar…';const fps=g.fps;g=await grab(0.5);if(g.drops/Math.max(1,g.N)>0.05){$('#pt').textContent='Lendo quadro por quadro…';g=await grab(1,fps)}}
+    }
     if(g.N<16)throw new Error('curto');
     $('#pt').textContent='Calculando…';
     const r=await run({buf:g.buf,S:g.S,N:g.N,fps:g.fps});
@@ -469,6 +509,7 @@ $('#go').onclick=async()=>{
     if(r.validFrac<0.3)warns.push('A área está escura demais. Coloque o quadrado em cima do ponto de luz.');
     if(r.sat>0.05)warns.push('Parte da luz está estourada (branca demais). Afaste um pouco o laser ou diminua o brilho da câmera.');
     if(r.drift>0.15)warns.push('O brilho do vídeo mudou sozinho durante a gravação. Trave o brilho da câmera e grave de novo.');
+    if(live&&g.drops/Math.max(1,g.N)>0.1)warns.push('O celular não conseguiu acompanhar todos os quadros. Feche outros apps e meça de novo, ou grave com o app da câmera e use "Escolher vídeo gravado".');
     if(r.moved>0.08)warns.push('Parece que o celular ou a amostra se mexeu. Grave de novo sem encostar na mesa.');
     const mn=$('#mn').value.trim();
     const it={id:Date.now(),name:($('#nm').value.trim()||'Amostra').slice(0,40),ref:$('#isref').checked,min:mn===''?null:+mn,guess,
@@ -478,17 +519,129 @@ $('#go').onclick=async()=>{
     $('#isref').checked=false;$('#nm').value='';$('#mn').value='';guess=null;$$('.guess button').forEach(x=>x.setAttribute('aria-pressed','false'));
     render(true);$('#s-res').scrollIntoView({behavior:RM?'auto':'smooth'});
     if(!warns.length)setTimeout(confetti,500);
-    setStep(1);
+    setStep(live?3:1);
   }catch(e){showErr(e.message==='escuro'?'Quase não chega luz na câmera nesta área. Amostras transparentes, como água limpa, deixam a luz passar direto: coloque um fundo branco embaixo, aproxime o laser ou ponha o quadrado sobre o ponto de luz.':e.message==='curto'?'Não consegui ler quadros suficientes. O vídeo precisa ter pelo menos 2 segundos.':'Algo deu errado ao ler o vídeo. Tente outro vídeo ou outro navegador (Chrome ou Safari).')}
-  $('#busy').classList.add('hidden');$('#pb').style.width='0';$('#go').disabled=false;$('#auto').disabled=false;
+  $('#busy').classList.add('hidden');$('#pb').style.width='0';$('#go').disabled=false;$('#auto').disabled=false;busyNow=false;capturing=false;
 };
+
+/* ---------- Câmera ao vivo ---------- */
+const cam=document.createElement('video');cam.muted=true;cam.playsInline=true;cam.setAttribute('playsinline','');cam.setAttribute('muted','');
+cam.style.cssText=v.style.cssText;document.body.appendChild(cam);
+let stream=null,track=null,capturing=false,lastDraw=0,lastMeter=0,hist=[],found=false,expoCap=null,zoomCap=null;
+const mc=document.createElement('canvas'),mx2=mc.getContext('2d',{willReadFrequently:true});
+const setM=(id,l,t)=>{const e=$(id);e.dataset.l=l;e.querySelector('span').textContent=t};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function stopCam(keep){
+  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;cam.srcObject=null;SV=v;
+  $('#liveBar').classList.add('hidden');
+  if(!keep){$('#pick').classList.add('hidden');box=null;frame=null;$('#fname').textContent='Nenhum vídeo escolhido';setStep(1)}
+}
+$('#camStop').onclick=()=>stopCam(false);
+$('#camBtn').onclick=async()=>{
+  showErr('');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showErr('Este navegador não deixa o site usar a câmera. Grave com o app da câmera e use "Escolher vídeo gravado".');return}
+  if(stream)stopCam(true);
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}})}
+  catch(e){stream=null;showErr(e&&e.name==='NotAllowedError'?'O site não recebeu permissão para usar a câmera. Libere a câmera nas configurações do navegador ou use "Escolher vídeo gravado".':'Não consegui abrir a câmera aqui. Use "Escolher vídeo gravado"'+(framed?' ou abra o site direto no navegador (Chrome ou Safari).':'.'));return}
+  track=stream.getVideoTracks()[0];cam.srcObject=stream;v.pause();
+  try{await cam.play()}catch(_){}
+  for(let i=0;i<40&&!cam.videoWidth;i++)await sleep(50);
+  if(!cam.videoWidth){stopCam(false);showErr('A câmera abriu, mas não mandou imagem. Tente de novo ou use "Escolher vídeo gravado".');return}
+  SV=cam;setStep(2);
+  $('#fname').textContent='Câmera ligada';
+  if(!$('#nm').value.trim()&&$('#isref').checked)$('#nm').value='Referência';
+  const sc=Math.min(1,(LOW?640:900)/cam.videoWidth);pc.width=Math.round(cam.videoWidth*sc);pc.height=Math.round(cam.videoHeight*sc);
+  const S=Math.max(32,Math.min(boxMax(),Math.floor(Math.min(cam.videoWidth,cam.videoHeight)/3)));
+  box={s:S,x:Math.round((cam.videoWidth-S)/2),y:Math.round((cam.videoHeight-S)/2)};frame=null;show=null;found=false;hist=[];
+  $('#pnote').textContent='Aponte a câmera para o ponto de luz. O quadrado verde segue o ponto mais claro até você tocar na imagem.';
+  $('#liveBar').classList.remove('hidden');$('#pick').classList.remove('hidden');$('#expoW').classList.add('hidden');$('#zoomW').classList.add('hidden');
+  setStep(3);liveLoop();
+  $('#lockinfo').textContent='Esperando a câmera se ajustar…';
+  await sleep(1500);if(track)lockCam();
+};
+pc.addEventListener('pointerdown',()=>{found=true});
+$('#auto').addEventListener('click',()=>{found=true});
+function liveLoop(){
+  if(SV!==cam||!stream)return;requestAnimationFrame(liveLoop);
+  if(capturing||busyNow)return;
+  const t=performance.now();if(t-lastDraw<(LOW?90:40))return;lastDraw=t;
+  if(!found&&t-lastMeter>=280){autoFind()}else drawPrev();
+  if(t-lastMeter>=280){lastMeter=t;meters(t)}
+}
+function meters(t){
+  const S=box.s,P=S*S,ch=opt.chan;mc.width=S;mc.height=S;mx2.drawImage(cam,box.x,box.y,S,S,0,0,S,S);
+  const d=mx2.getImageData(0,0,S,S).data;let s=0,s2=0,sat=0,sx=0,sy=0,ab=0,a2=0,b2=0,np=0;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const q=d[(y*S+x)*4+ch];s+=q;s2+=q*q;if(q>=250)sat++;sx+=q*x;sy+=q*y}
+  const m=s/P,sd=Math.sqrt(Math.max(0,s2/P-m*m));
+  for(let y=0;y<S;y++)for(let x=0;x+1<S;x++){const a=d[(y*S+x)*4+ch]-m,b=d[(y*S+x+1)*4+ch]-m;ab+=a*b;a2+=a*a;b2+=b*b;np++}
+  const r1=a2&&b2?ab/Math.sqrt(a2*b2):0,ctr=m>0?sd/m:0,fs=sat/P;
+  hist.push({t,m,cx:s?sx/s:S/2,cy:s?sy/s:S/2});while(hist.length&&t-hist[0].t>4000)hist.shift();
+  setM('#mLuz',m<20?2:m<40||m>215?1:0,m<20?'Escuro: ponha o quadrado no ponto de luz':m<40?'Um pouco escuro':m>215?'Bem claro':'Boa');
+  setM('#mEst',fs>0.05?2:fs>0.01?1:0,fs>0.05?'Sim: afaste o laser ou baixe o brilho':fs>0.01?'Um pouco':'Não, ótimo');
+  setM('#mPon',m<20?2:ctr<0.15?2:r1<0.3?1:0,m<20?'Sem luz suficiente':ctr<0.15?'Quase não aparecem: apague a luz da sala ou ajuste o foco':r1<0.3?'Muito pequenos: use o zoom ou aproxime o celular':'Bons');
+  if(hist.length>=8){const ms=hist.map(h=>h.m),av=a=>a.reduce((x,y)=>x+y,0)/a.length,gm=av(ms),q=Math.max(3,ms.length>>2),dr=gm>0?Math.abs(av(ms.slice(-q))-av(ms.slice(0,q)))/gm:0;
+    const mv=Math.max(...hist.map(h=>Math.hypot(h.cx-hist[0].cx,h.cy-hist[0].cy)))/S;
+    setM('#mFir',dr>0.08||mv>0.08?2:dr>0.04||mv>0.04?1:0,dr>0.08?'O brilho está mudando sozinho':mv>0.08?'A luz está se mexendo: não encoste na mesa':dr>0.04?'O brilho está mudando um pouco':mv>0.04?'Quase: espere parar':'Sim')}
+  else setM('#mFir',1,'Medindo…');
+}
+async function lockCam(){
+  if(!track)return;const caps=track.getCapabilities?track.getCapabilities():{},st=track.getSettings?track.getSettings():{};const got=[];
+  const tryA=async(c,key,label)=>{try{await track.applyConstraints({advanced:[c]})}catch(_){}const n=track.getSettings?track.getSettings():{};if(n[key]===c[key])got.push(label)};
+  if(caps.exposureMode&&caps.exposureMode.includes('manual')){const c={exposureMode:'manual'};if(st.exposureTime)c.exposureTime=st.exposureTime;await tryA(c,'exposureMode','brilho')}
+  if(caps.focusMode){if(caps.focusMode.includes('manual')){const c={focusMode:'manual'};if(st.focusDistance!=null)c.focusDistance=st.focusDistance;await tryA(c,'focusMode','foco')}else if(caps.focusMode.includes('single-shot'))await tryA({focusMode:'single-shot'},'focusMode','foco')}
+  if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('manual')){const c={whiteBalanceMode:'manual'};if(st.colorTemperature)c.colorTemperature=st.colorTemperature;await tryA(c,'whiteBalanceMode','cor')}
+  $('#lockinfo').textContent=got.length?`🔒 Travado neste celular: ${got.join(', ')}.`+(got.includes('brilho')?'':' O brilho não pôde ser travado: fique de olho em "Tudo firme?".'):'Este celular não deixou o site travar a câmera. Fique de olho em "Tudo firme?": se ficar vermelho, a medida pode sair errada.';
+  const n=track.getSettings?track.getSettings():{};
+  expoCap=got.includes('brilho')&&caps.exposureTime&&caps.exposureTime.max>caps.exposureTime.min?caps.exposureTime:null;
+  $('#expoW').classList.toggle('hidden',!expoCap);
+  if(expoCap&&n.exposureTime){const lo=Math.log(Math.max(1e-6,expoCap.min)),hi=Math.log(expoCap.max);$('#expo').value=Math.round(1000*(Math.log(n.exposureTime)-lo)/(hi-lo))}
+  zoomCap=caps.zoom&&caps.zoom.max>caps.zoom.min?caps.zoom:null;
+  $('#zoomW').classList.toggle('hidden',!zoomCap);
+  if(zoomCap&&n.zoom)$('#zoom').value=Math.round(1000*(n.zoom-zoomCap.min)/(zoomCap.max-zoomCap.min));
+  hist=[];
+}
+let pend=null,applying=false;
+async function applyPend(){if(applying||!pend||!track)return;applying=true;const c=pend;pend=null;try{await track.applyConstraints({advanced:[c]})}catch(_){}applying=false;hist=[];applyPend()}
+$('#expo').oninput=()=>{if(!expoCap)return;const lo=Math.log(Math.max(1e-6,expoCap.min)),hi=Math.log(expoCap.max);pend={exposureMode:'manual',exposureTime:Math.exp(lo+(hi-lo)*$('#expo').value/1000)};applyPend()};
+$('#zoom').oninput=()=>{if(!zoomCap)return;let z=zoomCap.min+(zoomCap.max-zoomCap.min)*$('#zoom').value/1000;if(zoomCap.step)z=Math.round(z/zoomCap.step)*zoomCap.step;pend={zoom:z};applyPend()};
+$('#relock').onclick=async()=>{
+  if(!track)return;const caps=track.getCapabilities?track.getCapabilities():{},c={};
+  if(caps.exposureMode&&caps.exposureMode.includes('continuous'))c.exposureMode='continuous';
+  if(caps.focusMode&&caps.focusMode.includes('continuous'))c.focusMode='continuous';
+  if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('continuous'))c.whiteBalanceMode='continuous';
+  try{await track.applyConstraints({advanced:[c]})}catch(_){}
+  $('#lockinfo').textContent='Esperando a câmera se ajustar…';await sleep(1500);lockCam();
+};
+async function grabLive(){
+  capturing=true;const S=box.s,P=S*S,N=opt.nmax,ch=opt.chan;
+  const cv=document.createElement('canvas');cv.width=S;cv.height=S;const cx=cv.getContext('2d',{willReadFrequently:true});
+  const buf=new Uint8Array(N*P);let k=0,drops=0,last=null;const times=[];
+  const take=()=>{cx.drawImage(cam,box.x,box.y,S,S,0,0,S,S);const d=cx.getImageData(0,0,S,S).data,o=k*P;for(let i=0,j=ch;i<P;i++,j+=4)buf[o+i]=d[j];k++;$('#pb').style.width=(100*k/N)+'%';if(k%3===0)pk.drawImage(cv,0,0,64,64)};
+  await new Promise((res,rej)=>{
+    const guard=setTimeout(()=>res(),N/10*1000+5000);
+    const end=()=>{clearTimeout(guard);res()};
+    if('requestVideoFrameCallback' in HTMLVideoElement.prototype){
+      const cb=(now,md)=>{if(!stream){end();return}if(last!==null&&md.presentedFrames-last>1)drops+=md.presentedFrames-last-1;last=md.presentedFrames;times.push(now/1000);take();if(k>=N)end();else cam.requestVideoFrameCallback(cb)};
+      cam.requestVideoFrameCallback(cb);
+    }else{let lt=-1;const f=t=>{if(!stream){end();return}if(cam.currentTime!==lt){lt=cam.currentTime;times.push(t/1000);take()}if(k>=N)end();else requestAnimationFrame(f)};requestAnimationFrame(f)}
+  });
+  capturing=false;
+  const span=times.length>1?times[times.length-1]-times[0]:0;
+  return{buf:buf.slice(0,k*P).buffer,S,N:k,drops,fps:span>0?(k-1+drops)/span:30};
+}
+
+/* ---------- Sem internet ---------- */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  let fr=true;try{fr=window.self!==window.top}catch(e){}
+  if(!fr)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('#offl').classList.remove('hidden')).catch(()=>{});
+}
 
 /* ---------- Agitômetro ---------- */
 function gauge(a,animate){
   const s=$('#gsv'),cx=120,cy=120,R=96,arc=(a0,a1,c)=>{const p=t=>[cx-R*Math.cos(Math.PI*t/100),cy-R*Math.sin(Math.PI*t/100)],[x0,y0]=p(a0),[x1,y1]=p(a1);return `<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}" stroke="${c}" stroke-width="22" fill="none"/>`};
   s.innerHTML=arc(0,14.6,'#1fa89a')+arc(15.4,44.6,'#f2a516')+arc(45.4,100,'#f2545b')+`<g id="ndl"><line x1="${cx}" y1="${cy}" x2="${cx-70}" y2="${cy}" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="10" fill="var(--ink)"/></g>`;
   const n=s.querySelector('#ndl'),num=$('#rAg'),dur=animate&&!RM?1100:0,t0=performance.now();
-  const step=t=>{const u=dur?Math.min(1,(t-t0)/dur):1,e=1-Math.pow(1-u,3),val=a*e;n.setAttribute('transform',`rotate(${1.8*val} ${cx} ${cy})`);num.textContent=fmt(val);if(u<1)requestAnimationFrame(step)};
+  const step=t=>{const u=dur?Math.min(1,Math.max(0,(t-t0)/dur)):1,e=1-Math.pow(1-u,3),val=a*e;n.setAttribute('transform',`rotate(${1.8*val} ${cx} ${cy})`);num.textContent=fmt(val);if(u<1)requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
 
