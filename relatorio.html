@@ -100,7 +100,7 @@ svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
 <header class="top"><div class="top-in">
   <a href="index.html">← Voltar ao Luz Viva</a>
   <h1>Relatório do experimento</h1>
-  <p>Escrevam as respostas do grupo nos espaços da folha. As tabelas e os gráficos o app preenche sozinho com as medidas deste aparelho.</p>
+  <p>O grupo escreve a identificação, a hipótese e as conclusões nos campos da folha. Tabelas e gráficos são preenchidos automaticamente com as medidas registradas neste aparelho.</p>
 </div></header>
 
 <main>
@@ -119,7 +119,7 @@ svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
     </div>
 
     <section data-s="1">
-      <h3>1. Identificação <span class="who a noprint">vocês</span></h3>
+      <h3>1. Identificação <span class="who a noprint">grupo</span></h3>
       <div class="grid2">
         <div><label for="f_escola">Escola</label><input class="fld" id="f_escola" data-f="escola" maxlength="80" placeholder="Nome da escola"><div class="pv"></div></div>
         <div><label for="f_turma">Turma</label><input class="fld" id="f_turma" data-f="turma" maxlength="40" placeholder="Ex.: 2º ano B"><div class="pv"></div></div>
@@ -129,13 +129,13 @@ svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
     </section>
 
     <section data-s="2">
-      <h3>2. Pergunta e hipótese <span class="who a noprint">vocês</span></h3>
+      <h3>2. Pergunta e hipótese <span class="who a noprint">grupo</span></h3>
       <label for="f_perg">O que queremos descobrir?</label><textarea class="fld" id="f_perg" data-f="pergunta" maxlength="600" placeholder="Ex.: O açúcar faz o fermento se movimentar mais?"></textarea><div class="pv"></div>
-      <label for="f_hip">O que achamos que vai acontecer, e por quê?</label><textarea class="fld" id="f_hip" data-f="hipotese" maxlength="800" placeholder="Escrevam antes de medir, se possível."></textarea><div class="pv"></div>
+      <label for="f_hip">O que achamos que vai acontecer, e por quê?</label><textarea class="fld" id="f_hip" data-f="hipotese" maxlength="800" placeholder="Registrem a hipótese antes de medir."></textarea><div class="pv"></div>
     </section>
 
     <section data-s="3">
-      <h3>3. Montagem <span class="noprint"><span class="who a">vocês</span> <span class="who p">app</span></span></h3>
+      <h3>3. Montagem <span class="noprint"><span class="who a">grupo</span> <span class="who p">app</span></span></h3>
       <p style="margin:0" id="mont"></p>
       <div class="grid2">
         <div><label for="f_luz">Luz da sala</label><input class="fld" id="f_luz" data-f="luz" maxlength="80" placeholder="Ex.: apagada, bancada coberta"><div class="pv"></div></div>
@@ -146,7 +146,7 @@ svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
     <section data-s="4">
       <h3>4. Resultados <span class="who p noprint">app</span></h3>
       <p class="note noprint">Desmarque as medidas que não devem entrar (por exemplo, testes que deram errado).</p>
-      <div class="scroll"><table><thead><tr><th class="noprint">Usar</th><th>Amostra</th><th>Minuto</th><th>Nota</th><th>Nível</th><th>× referência</th><th>Palpite</th><th>Gravação</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th class="noprint">Usar</th><th>Amostra</th><th>Minuto</th><th>Índice</th><th>Nível</th><th>× referência</th><th>Previsão</th><th>Gravação</th></tr></thead><tbody id="tb"></tbody></table></div>
       <div class="legend" id="lg"></div>
     </section>
 
@@ -169,7 +169,7 @@ svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
     </section>
 
     <section data-s="8">
-      <h3>8. Palpites <span class="who p noprint">app</span></h3>
+      <h3>8. Previsões <span class="who p noprint">app</span></h3>
       <p id="pal" style="margin:0"></p>
     </section>
 
@@ -179,7 +179,7 @@ svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
     </section>
 
     <section data-s="10">
-      <h3>10. Conclusão <span class="who a noprint">vocês</span></h3>
+      <h3>10. Conclusão <span class="who a noprint">grupo</span></h3>
       <div id="concl"></div>
     </section>
 
@@ -219,10 +219,10 @@ const KEY='luzviva.v1',RK=KEY+'.rel';
 let list=[];try{list=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){list=[]}
 list.forEach(o=>{if(!o.gv){if(o.guess!=null)o.guess=o.guess+1;o.gv=2}});
 let st={f:{},off:[],parts:null};try{Object.assign(st,JSON.parse(localStorage.getItem(RK)||'{}'))}catch(e){}
-const PARTS=['Identificação','Pergunta e hipótese','Montagem','Tabela de resultados','Comparação das amostras','Movimentação ao longo do tempo','Mapas de movimentação','Palpites','Qualidade das gravações','Conclusão','Como o app mede'];
+const PARTS=['Identificação','Pergunta e hipótese','Montagem','Tabela de resultados','Comparação das amostras','Movimentação ao longo do tempo','Mapas de movimentação','Previsões','Qualidade das gravações','Conclusão','Como o app mede'];
 if(!st.parts)st.parts={1:1,2:1,3:0,4:1,5:1,6:1,7:0,8:1,9:0,10:1,11:0};
-const QS=[['c1','Qual amostra teve mais movimentação? E qual teve menos?'],['c2','A hipótese do grupo se confirmou? Usem os números da tabela.'],['c3','A movimentação mudou com o tempo? O que pode explicar isso?'],['c4','O que pode ter atrapalhado as medidas? O que fariam diferente?']];
-const COMO='O laser forma pontinhos de luz na amostra. Quando algo se mexe na superfície ou logo abaixo dela, os pontinhos piscam. O app compara cada quadro do vídeo com o seguinte e transforma isso numa nota de 0 a 100. Níveis: zero (menos de 5, igual a uma referência parada), pouca (5 a 15), média (15 a 45) e alta (45 ou mais). Os limites são provisórios.';
+const QS=[['c1','Qual amostra teve mais movimentação? E qual teve menos?'],['c2','A hipótese do grupo foi confirmada? Justifiquem com os valores da tabela.'],['c3','Como a movimentação variou ao longo do tempo? Que processo pode explicar essa variação?'],['c4','Que fontes de erro podem ter afetado as medidas? Como o procedimento poderia ser melhorado?']];
+const COMO='Ao incidir numa superfície rugosa, a luz coerente do laser forma um padrão granulado de interferência (speckle). Quando há movimento na amostra, mesmo microscópico, o padrão varia com o tempo. O app compara a intensidade de cada pixel em quadros consecutivos, D = |Ik - Ik+1| / (Ik + Ik+1), e calcula o índice de movimentação como 200 vezes a média de D, limitado a 100 (método de Fujii et al., 1987). A luz penetra pouco, então a medida reflete a superfície e a camada logo abaixo dela. Níveis: zero (menos de 5, equivalente a uma referência imóvel), pouca (5 a 15), média (15 a 45) e alta (45 ou mais); limites provisórios.';
 const save=()=>{try{localStorage.setItem(RK,JSON.stringify(st))}catch(e){}};
 const now=new Date();
 $('#gen').textContent='gerado em '+now.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
@@ -272,7 +272,7 @@ function render(){
   $('#maps').innerHTML=U.map(o=>`<figure>${o.map?`<img src="${o.map}" alt="Mapa de ${esc(o.name)}">`:'<div style="aspect-ratio:1;background:#eee;border-radius:6px"></div>'}<figcaption><b>${esc(o.name)}</b>${o.min!=null?'<br>min '+fmin(o.min):''} · ${fmt(o.agit)}</figcaption></figure>`).join('');
   // palpites
   const P=U.filter(o=>o.guess!=null),ok=P.filter(o=>o.guess===zone(o.agit));
-  $('#pal').innerHTML=P.length?`O grupo acertou <b>${ok.length} de ${P.length}</b> palpites.`+(P.length>ok.length?' Errou em: '+P.filter(o=>o.guess!==zone(o.agit)).map(o=>`${esc(lbl(o))} (achou "${ZN[o.guess].n}", deu "${ZN[zone(o.agit)].n}")`).join('; ')+'.':''):'Nenhum palpite foi registrado.';
+  $('#pal').innerHTML=P.length?`<b>${ok.length} de ${P.length}</b> previsões confirmadas.`+(P.length>ok.length?' Não confirmadas: '+P.filter(o=>o.guess!==zone(o.agit)).map(o=>`${esc(lbl(o))} (previsto: "${ZN[o.guess].n}"; medido: "${ZN[zone(o.agit)].n}")`).join('; ')+'.':''):'Nenhuma previsão foi registrada.';
   // qualidade
   const W=U.filter(o=>o.warns&&o.warns.length);
   $('#qual').innerHTML=`<span class="ok">${U.length-W.length} gravação(ões) boa(s)</span>`+(W.length?` · <span class="wn">${W.length} com aviso</span>:<br>`+W.map(o=>`<b>${esc(lbl(o))}</b>: ${esc(o.warns.join(' '))}`).join('<br>'):'');
@@ -309,7 +309,7 @@ function buildPdf(){
     para('Laser: verde (520-532 nm). Medidas feitas com: '+(srcs.join(' e ')||'-')+'.'+(srcs.includes('câmera ao vivo')?' Travado na câmera: '+(locks.join(', ')||'nada (o celular não permitiu)')+'.':''));
     para('Luz da sala: '+(F.luz||'-'));para('Outras condições: '+(F.cond||'-'))}
   if(on(4)){head('4. Resultados');
-    const cols=[['Amostra',58,'l'],['Minuto',16,'r'],['Nota',14,'r'],['Nível',22,'c'],['x referência',24,'r'],['Palpite',20,'r'],['Gravação',24,'r']];
+    const cols=[['Amostra',58,'l'],['Minuto',16,'r'],['Índice',14,'r'],['Nível',22,'c'],['x referência',24,'r'],['Previsão',20,'r'],['Gravação',24,'r']];
     const row=(cells,bold,hdr)=>{ensure(7);let x=M;cells.forEach((c,i)=>{const [_,w,a]=cols[i];if(i===3&&!hdr){const z=c;fill(ZN[z].h);d.roundedRect(x+2,y+1.2,w-4,4.6,2.3,2.3,'F');font(8.5,true);col(ZN[z].k);d.text(ZN[z].n,x+w/2,y+4.6,{align:'center'})}else{font(hdr?8.5:9.5,bold||hdr);col(hdr?'#4b5e55':'#11201a');const t=T(i===3?(hdr?c:''):c);const s=d.splitTextToSize(t,w-2)[0]||'';d.text(s,a==='l'?x:a==='r'?x+w-1:x+w/2,y+4.6,{align:a==='l'?'left':a==='r'?'right':'center'})}x+=w});y+=7;draw('#dce6e0');d.setLineWidth(.3);d.line(M,y,M+cols.reduce((s,c)=>s+c[1],0),y)};
     row(cols.map(c=>c[0]),false,true);
     U.forEach(o=>{const z=zone(o.agit);row([o.name+(o.ref?' (ref.)':''),o.min!=null?fmin(o.min):'-',fmt(o.agit),z,o.ref?'ref.':ref?fmt(o.agit/rA(ref),1)+'x':'-',o.guess!=null?ZN[o.guess].n:'-',qualTxt(o)])});
@@ -331,8 +331,8 @@ function buildPdf(){
   if(on(7)){head('7. Mapas de movimentação');const per=5,gap=4,w=(CW-gap*(per-1))/per;let i=0;
     for(const o of U){if(i%per===0){ensure(w+10)}const x=M+(i%per)*(w+gap);if(o.map){try{d.addImage(o.map,'PNG',x,y,w,w)}catch(e){}}font(7.5,true);col('#11201a');d.text(d.splitTextToSize(T(o.name),w)[0],x+w/2,y+w+3.5,{align:'center'});font(7.5,false);d.text(T((o.min!=null?'min '+fmin(o.min)+' · ':'')+fmt(o.agit)),x+w/2,y+w+7,{align:'center'});i++;if(i%per===0)y+=w+10}
     if(i%per)y+=w+10;para('Claro = parado · escuro = muita movimentação · cinza = escuro demais para medir.',8.5,false,'#4b5e55')}
-  if(on(8)){head('8. Palpites');const P=U.filter(o=>o.guess!=null),ok=P.filter(o=>o.guess===zone(o.agit));
-    para(P.length?`O grupo acertou ${ok.length} de ${P.length} palpites.`+(P.length>ok.length?' Errou em: '+P.filter(o=>o.guess!==zone(o.agit)).map(o=>`${lbl(o)} (achou "${ZN[o.guess].n}", deu "${ZN[zone(o.agit)].n}")`).join('; ')+'.':''):'Nenhum palpite foi registrado.')}
+  if(on(8)){head('8. Previsões');const P=U.filter(o=>o.guess!=null),ok=P.filter(o=>o.guess===zone(o.agit));
+    para(P.length?`${ok.length} de ${P.length} previsões confirmadas.`+(P.length>ok.length?' Não confirmadas: '+P.filter(o=>o.guess!==zone(o.agit)).map(o=>`${lbl(o)} (previsto: "${ZN[o.guess].n}"; medido: "${ZN[zone(o.agit)].n}")`).join('; ')+'.':''):'Nenhuma previsão foi registrada.')}
   if(on(9)){head('9. Qualidade das gravações');const W=U.filter(o=>o.warns&&o.warns.length);para(`${U.length-W.length} gravação(ões) boa(s) · ${W.length} com aviso.`);W.forEach(o=>para(lbl(o)+': '+o.warns.join(' '),9.5,false,'#8a4b00',2))}
   if(on(10)){head('10. Conclusão');QS.forEach(([k,q])=>ans(q,F[k]))}
   if(on(11)){head('11. Como o app mede');para(COMO,9.5)}

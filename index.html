@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luz Viva — medidor de movimentação</title>
-<meta name="claude:search" content="Aplicativo escolar colorido que mede a movimentação de amostras a partir de vídeos de um laser verde gravados com o celular. Tem um laboratório interativo de pontinhos de luz, um agitômetro com ponteiro, palpite antes da medida, mapa de movimentação e comparação entre amostras. Também conhecido como análise de biospeckle ou speckle dinâmico.">
+<meta name="claude:search" content="Aplicativo de análise de biospeckle para o ensino médio: mede a movimentação de amostras a partir de vídeos de um laser verde gravados com o celular. Inclui simulação do speckle (laser coerente × lanterna), protocolo de aquisição, câmera ao vivo com indicadores de qualidade, índice de movimentação, mapa, THSP, série temporal, comparação entre amostras e relatório em PDF.">
 <meta name="theme-color" content="#0b4a33">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: animado e encorajador, como uma feira de ciências; frases curtas para alunos.
-   IDEA: um painel de laboratório de brinquedo — um laser que acende pontinhos e um agitômetro com ponteiro.
-   PICTURE: o laboratório de pontinhos ao vivo no topo e, no resultado, o agitômetro grande.
+/* VOICE: claro e preciso, como um roteiro de laboratório para jovens cientistas; termos técnicos com explicação curta.
+   IDEA: uma bancada de laboratório colorida — o speckle do laser e um mostrador com ponteiro para o índice.
+   PICTURE: a simulação do speckle no topo e, no resultado, o agitômetro grande.
    COLOUR and TYPE: verde-laser sobre verde-floresta no topo; níveis zero/pouca/média/alta movimentação em anil, azul-petróleo, âmbar e coral; Baloo 2 + Atkinson Hyperlegible.
    LAYOUT: passos numerados em balões coloridos; cartões grandes; duas colunas acima de 760px. */
 :root{color-scheme:light dark;--bg:light-dark(#f7fbf8,#0d1411);--card:light-dark(#ffffff,#16201b);--ink:light-dark(#11201a,#e8f1ec);--mut:light-dark(#4b5e55,#a6b8ae);--line:light-dark(#dce6e0,#2b3832);--soft:light-dark(#eef6f1,#1b2822);
@@ -135,7 +135,7 @@ th:first-child,td:first-child{text-align:left}
 <canvas id="fx" aria-hidden="true"></canvas>
 <header class="hero">
   <div class="hero-in">
-    <div><h1>Luz Viva</h1><p>Um laser verde e o seu celular viram um medidor de movimentos pequenos demais para o olho ver.</p><span id="offl" class="chip hidden">✓ Funciona sem internet neste aparelho</span></div>
+    <div><h1>Luz Viva</h1><p>Análise de biospeckle: um laser verde e a câmera do celular medem movimentos pequenos demais para serem vistos a olho nu.</p><span id="offl" class="chip hidden">✓ Funciona sem internet neste aparelho</span></div>
     <svg viewBox="0 0 420 200" aria-hidden="true">
       <rect x="20" y="160" width="380" height="12" rx="6" fill="#06301f"/>
       <rect x="62" y="118" width="12" height="42" fill="#2a8f61"/><rect x="48" y="154" width="40" height="8" rx="3" fill="#2a8f61"/>
@@ -159,17 +159,17 @@ th:first-child,td:first-child{text-align:left}
 <main>
 
 <section class="card" id="s-lab">
-  <h2>Laboratório de pontinhos</h2>
-  <p class="mut">Brinque antes de medir: mexa na barra e veja o que acontece com os pontinhos de luz.</p>
+  <h2>Simulação: o speckle do laser</h2>
+  <p class="mut">Antes de medir, explore o modelo: altere a atividade da amostra e a fonte de luz e observe o padrão granulado de luz (speckle) e o índice que o app mediria.</p>
   <div class="lab">
-    <canvas class="labcv" id="labcv" width="110" height="110" aria-label="Simulação dos pontinhos de luz do laser"></canvas>
+    <canvas class="labcv" id="labcv" width="110" height="110" aria-label="Simulação do padrão de speckle do laser"></canvas>
     <div>
-      <label class="f" for="labs">Quanto a amostra se movimenta</label>
+      <label class="f" for="labs">Atividade da amostra (no modelo)</label>
       <input type="range" id="labs" min="0" max="100" value="35">
-      <div class="zones"><span>nada</span><span>muito</span></div>
-      <h3>Que luz está batendo?</h3>
-      <div class="seg" role="group" aria-label="Tipo de luz"><button id="lbL" aria-pressed="true">Laser</button><button id="lbT" aria-pressed="false">Lanterna</button></div>
-      <h3>O app daria esta nota</h3>
+      <div class="zones"><span>nenhuma</span><span>intensa</span></div>
+      <h3>Fonte de luz</h3>
+      <div class="seg" role="group" aria-label="Tipo de luz"><button id="lbL" aria-pressed="true">Laser (coerente)</button><button id="lbT" aria-pressed="false">Lanterna (incoerente)</button></div>
+      <h3>Índice que o app mediria</h3>
       <div class="meter"><i id="labi" style="left:0"></i></div>
       <div class="zones"><span>zero</span><span>pouca</span><span>média</span><span>alta</span></div>
       <p class="mut" id="labtxt"></p>
@@ -181,76 +181,75 @@ th:first-child,td:first-child{text-align:left}
 <section class="card" id="s-new">
   <h2>Nova medida</h2>
   <ol class="steps" aria-label="Passos">
-    <li class="step on" id="st1"><b>1</b>Prepare</li>
-    <li class="step" id="st2"><b>2</b>Câmera ou vídeo</li>
-    <li class="step" id="st3"><b>3</b>Ache a luz</li>
-    <li class="step" id="st4"><b>4</b>Palpite e meça</li>
+    <li class="step on" id="st1"><b>1</b>Preparação</li>
+    <li class="step" id="st2"><b>2</b>Aquisição</li>
+    <li class="step" id="st3"><b>3</b>Região de análise</li>
+    <li class="step" id="st4"><b>4</b>Previsão e medida</li>
   </ol>
   <details class="box" id="howto">
-    <summary>Como gravar (1 minuto de leitura)</summary>
+    <summary>Protocolo de aquisição</summary>
     <ol class="check">
-      <li>Encaixe o celular no suporte da bancada. <b>Ninguém encosta na mesa</b> durante a gravação.</li>
-      <li>Apague as luzes da sala ou cubra a bancada.</li>
-      <li>Ligue o laser e veja se o ponto verde aparece na tela, sem ficar todo branco.</li>
-      <li>Se der, <b>trave o brilho e o foco</b> da câmera. Em muitos celulares, basta tocar e segurar na tela sobre o ponto de luz.</li>
-      <li>O jeito mais fácil: toque em <b>Medir com a câmera</b>. O app tenta travar o brilho e o foco sozinho e mostra se está tudo pronto.</li>
-      <li>Se for gravar com o app da câmera, grave <b>pelo menos 10 segundos</b> sem mexer em nada.</li>
-      <li><b>Nunca olhe direto para o laser</b> nem aponte para os olhos de ninguém.</li>
+      <li>Fixe o celular no suporte da bancada. <b>Não toque na bancada</b> durante a aquisição: vibrações aparecem como falsa movimentação.</li>
+      <li>Reduza a luz ambiente: apague as luzes da sala ou cubra a bancada.</li>
+      <li>Ligue o laser e confira se o ponto aparece na tela sem saturar, isto é, sem áreas totalmente brancas.</li>
+      <li>Prefira <b>Medir com a câmera</b>: o app tenta travar exposição, foco e balanço de branco e mostra indicadores de qualidade antes da aquisição.</li>
+      <li>Se gravar com o app da câmera, trave a exposição e o foco (na maioria dos celulares, tocando e segurando sobre o ponto de luz) e grave <b>ao menos 10 segundos</b> sem mexer em nada.</li>
+      <li><b>Segurança:</b> nunca olhe diretamente para o feixe nem o aponte para os olhos de alguém.</li>
     </ol>
-    <p class="mut">Comece sempre pela <b>referência</b>: algo que fica totalmente parado, como a peça da bancada ou um papel.</p>
+    <p class="mut">Comece pela <b>referência</b> (controle): algo imóvel, como a peça da bancada ou um papel. Ela mostra o nível de ruído do sistema, que serve de base para comparar as amostras.</p>
   </details>
   <div class="row">
     <label class="f">Nome da amostra<input type="text" id="nm" placeholder="Ex.: fermento com açúcar" maxlength="40"></label>
-    <label class="f" style="flex:0 1 190px">Minuto (opcional)<input type="number" id="mn" min="0" step="0.5" inputmode="decimal" placeholder="Ex.: 5"></label>
+    <label class="f" style="flex:0 1 190px">Tempo em minutos (opcional)<input type="number" id="mn" min="0" step="0.5" inputmode="decimal" placeholder="Ex.: 5"></label>
   </div>
-  <label class="tog"><input type="checkbox" id="isref"> Esta gravação é a referência (algo parado)</label>
+  <label class="tog"><input type="checkbox" id="isref"> Esta aquisição é a referência (controle: amostra imóvel)</label>
   <div class="row">
-    <button class="pri" id="camBtn">📷 Medir com a câmera</button>
+    <button class="pri" id="camBtn">Medir com a câmera</button>
     <label class="btn" for="file">Escolher da galeria<input type="file" id="file" accept="video/*" class="hidden"></label>
-    <span id="fname" class="mut">Nenhum vídeo escolhido</span>
+    <span id="fname" class="mut">Nenhum vídeo selecionado</span>
   </div>
   <div id="pick" class="hidden">
-    <p class="mut">O quadrado verde é a área que será medida. Toque ou arraste para colocá-lo <b>em cima do ponto de luz</b>.</p>
+    <p class="mut">O quadrado verde é a <b>região de análise</b>: só essa área entra no cálculo. Toque ou arraste para posicioná-lo sobre o ponto de luz.</p>
     <div class="prev" id="prev"><canvas id="pc"></canvas></div>
     <p class="mut" id="pnote"></p>
-    <div class="row"><button id="auto">Achar a luz sozinho</button></div>
+    <div class="row"><button id="auto">Posicionar automaticamente</button></div>
     <div id="liveBar" class="hidden">
       <div class="meters" aria-live="polite">
-        <div class="mt" id="mLuz"><i></i><b>Luz</b><span>…</span></div>
-        <div class="mt" id="mEst"><i></i><b>Branco demais?</b><span>…</span></div>
-        <div class="mt" id="mPon"><i></i><b>Pontinhos</b><span>…</span></div>
-        <div class="mt" id="mFir"><i></i><b>Tudo firme?</b><span>…</span></div>
+        <div class="mt" id="mLuz"><i></i><b>Intensidade</b><span>…</span></div>
+        <div class="mt" id="mEst"><i></i><b>Saturação</b><span>…</span></div>
+        <div class="mt" id="mPon"><i></i><b>Speckle</b><span>…</span></div>
+        <div class="mt" id="mFir"><i></i><b>Estabilidade</b><span>…</span></div>
       </div>
       <p class="mut" id="lockinfo"></p>
       <div class="row">
-        <label class="f hidden" id="expoW">Brilho da câmera<input type="range" id="expo" min="0" max="1000" value="500"></label>
-        <label class="f hidden" id="zoomW">Zoom (deixa os pontinhos maiores)<input type="range" id="zoom" min="0" max="1000" value="0"></label>
+        <label class="f hidden" id="expoW">Exposição da câmera<input type="range" id="expo" min="0" max="1000" value="500"></label>
+        <label class="f hidden" id="zoomW">Zoom (aumenta os grãos de speckle)<input type="range" id="zoom" min="0" max="1000" value="0"></label>
       </div>
-      <div class="row"><button id="relock">Ajustar a câmera de novo</button><button id="camStop">Fechar a câmera</button></div>
+      <div class="row"><button id="relock">Reajustar a câmera</button><button id="camStop">Fechar a câmera</button></div>
     </div>
-    <h3>Seu palpite: quanta movimentação esta amostra vai ter?</h3>
-    <div class="guess" role="group" aria-label="Palpite">
+    <h3>Previsão: que nível de movimentação você espera para esta amostra?</h3>
+    <div class="guess" role="group" aria-label="Previsão">
       <button class="g0" data-g="0" aria-pressed="false">Zero</button><button class="g1" data-g="1" aria-pressed="false">Pouca</button><button class="g2" data-g="2" aria-pressed="false">Média</button><button class="g3" data-g="3" aria-pressed="false">Alta</button>
     </div>
-    <div class="row" style="margin-top:16px"><button id="go" class="big-go">Medir movimentação!</button></div>
+    <div class="row" style="margin-top:16px"><button id="go" class="big-go">Iniciar medida</button></div>
   </div>
   <div id="busy" class="busy hidden">
     <canvas id="peek" width="64" height="64" aria-hidden="true"></canvas>
-    <div style="flex:1"><b id="pt">Lendo o vídeo…</b><div class="prog"><i id="pb"></i></div><span class="mut">O app está olhando os pontinhos piscarem, quadro por quadro.</span></div>
+    <div style="flex:1"><b id="pt">Lendo o vídeo…</b><div class="prog"><i id="pb"></i></div><span class="mut">Comparando cada quadro do vídeo com o seguinte.</span></div>
   </div>
   <p id="err" class="warn hidden"></p>
 </section>
 
 <section class="card" id="s-res">
   <h2>Resultado</h2>
-  <div id="resEmpty" class="empty">Ainda não há medidas. Faça a primeira acima!</div>
+  <div id="resEmpty" class="empty">Nenhuma medida registrada ainda.</div>
   <div id="res" class="hidden">
     <h3 id="rName" style="font-size:24px;margin-top:0"></h3>
     <div class="res">
       <div>
         <div class="gauge">
           <svg viewBox="0 0 240 140" id="gsv" aria-hidden="true"></svg>
-          <div class="gnum"><span class="big" id="rAg">0</span><small>de 100</small></div>
+          <div class="gnum"><span class="big" id="rAg">0</span><small>índice (0–100)</small></div>
         </div>
         <p style="margin:8px 0 0"><span class="zlabel" id="rZone"></span></p>
         <div class="rel" id="rRel"></div>
@@ -260,14 +259,14 @@ th:first-child,td:first-child{text-align:left}
       </div>
       <div>
         <div class="tabs seg" role="group" aria-label="Ver">
-          <button aria-pressed="true" data-t="map">Mapa</button><button aria-pressed="false" data-t="fita">Fita do tempo</button><button aria-pressed="false" data-t="cv">No vídeo</button>
+          <button aria-pressed="true" data-t="map">Mapa</button><button aria-pressed="false" data-t="fita">THSP</button><button aria-pressed="false" data-t="cv">Série temporal</button>
         </div>
         <div data-p="map"><img class="img" id="rMap" alt="Mapa de movimentação da área medida">
           <div class="legend"><span>parado</span><span class="bar"></span><span>muita movimentação</span><span class="gray"></span><span>escuro demais</span></div><div class="row dlrow" data-k="map"></div></div>
-        <div data-p="fita" class="hidden"><img class="img" id="rFita" alt="Fita do tempo" style="height:180px">
-          <p class="mut">Cada linha é um pontinho de luz, do começo (esquerda) ao fim (direita) do vídeo. <b>Riscos retos</b> = parado. <b>Chuvisco</b> = muita movimentação.</p><div class="row dlrow" data-k="fita"></div></div>
+        <div data-p="fita" class="hidden"><img class="img" id="rFita" alt="THSP: história temporal do speckle" style="height:180px">
+          <p class="mut"><b>THSP</b> (história temporal do speckle): cada linha é um ponto da região de análise, do início (esquerda) ao fim (direita) da gravação. <b>Linhas contínuas</b> indicam pouca mudança; <b>aspecto granulado</b> indica muita movimentação.</p><div class="row dlrow" data-k="fita"></div></div>
         <div data-p="cv" class="hidden"><div class="fig" id="cv1"><svg></svg></div>
-          <p class="mut">Se a linha desce, a amostra está se movimentando menos enquanto você grava.</p><div class="row dlrow" data-k="cv"></div></div>
+          <p class="mut">Índice calculado em janelas de 16 quadros ao longo da gravação. Uma tendência de queda indica que a atividade diminuiu durante a aquisição.</p><div class="row dlrow" data-k="cv"></div></div>
       </div>
     </div>
     <div id="mwrap" class="hidden">
@@ -277,14 +276,14 @@ th:first-child,td:first-child{text-align:left}
     </div>
   </div>
   <div class="relcta">
-    <div><b>Terminou as medidas?</b><br><span class="mut">Monte o relatório do grupo com as respostas e baixe em PDF.</span></div>
-    <a class="btn pri" href="relatorio.html">📝 Gerar relatório</a>
+    <div><b>Concluiu as medidas?</b><br><span class="mut">Monte o relatório do grupo, com hipótese, dados e conclusões, e exporte em PDF.</span></div>
+    <a class="btn pri" href="relatorio.html">Gerar relatório</a>
   </div>
 </section>
 
 <section class="card" id="s-cmp">
   <h2>Comparar amostras</h2>
-  <p class="mut">Nota de cada medida e quantas vezes ela é maior que a referência. Toque numa linha para ver o resultado.</p>
+  <p class="mut">Índice de cada medida e razão em relação à referência (×). Toque numa linha para abrir o resultado.</p>
   <div class="bars" id="bars"></div>
   <div class="row dlrow" data-k="bars"></div>
   <div class="row"><button id="clr">Apagar todas as medidas</button></div>
@@ -293,10 +292,13 @@ th:first-child,td:first-child{text-align:left}
 
 <section class="card">
   <details class="box">
-    <summary>O que está acontecendo?</summary>
-    <p>A luz do laser é muito organizada: uma cor só, com as ondas andando juntas. Quando bate numa superfície áspera, cada pedacinho manda luz para a câmera, e essas ondas se somam (ponto claro) ou se apagam (ponto escuro). Por isso aparecem os <b>pontinhos de luz</b>.</p>
-    <p>A luz da lanterna mistura muitas cores e ondas desencontradas, então os pontinhos se apagam na média. Teste no Laboratório de pontinhos!</p>
-    <p>Se algo se mexe na amostra, mesmo pequeno demais para o olho ver (o líquido evaporando, as leveduras do fermento, partículas boiando na água), os pontinhos <b>piscam e mudam</b>. A luz entra só um pouquinho na amostra, então o app percebe o que acontece na superfície e logo abaixo dela, não no fundo. O app compara cada quadro do vídeo com o seguinte e transforma isso na <b>nota de movimentação</b>.</p>
+    <summary>Fundamentos: por que o laser forma speckle</summary>
+    <p><b>Coerência e interferência.</b> A luz do laser tem praticamente um só comprimento de onda e ondas em fase (luz coerente). Ao incidir numa superfície rugosa, cada ponto da superfície espalha luz, e essas ondas percorrem caminhos de comprimentos diferentes até a câmera. Onde chegam em fase, interferem de forma construtiva (ponto claro); onde chegam em oposição, de forma destrutiva (ponto escuro). O resultado é um padrão granulado chamado <b>speckle</b>.</p>
+    <p><b>Luz incoerente.</b> A lanterna emite muitos comprimentos de onda com fases aleatórias. As interferências mudam o tempo todo e se cancelam na média, por isso a imagem fica uniforme. Compare as duas fontes na simulação.</p>
+    <p><b>Biospeckle.</b> Quando há movimento na amostra, mesmo microscópico (evaporação de um líquido, leveduras do fermento, partículas em suspensão), os caminhos da luz mudam e o padrão de speckle varia com o tempo. A luz penetra pouco, então a medida reflete a superfície e a camada logo abaixo dela.</p>
+    <p><b>Como o índice é calculado.</b> Para cada pixel da região de análise, o app compara a intensidade <i>I</i> em quadros consecutivos (<i>k</i> e <i>k</i>+1):</p>
+    <p style="text-align:center;font-size:18px">D = |I<sub>k</sub> − I<sub>k+1</sub>| / (I<sub>k</sub> + I<sub>k+1</sub>)</p>
+    <p>O <b>índice de movimentação</b> é 200 vezes a média de D sobre todos os pixels e quadros, limitado a 100 (método de Fujii e colaboradores, 1987). Níveis: zero (menos de 5, equivalente a uma referência imóvel), pouca (5 a 15), média (15 a 45) e alta (45 ou mais). Os limites são provisórios.</p>
   </details>
 </section>
 </main>
@@ -359,7 +361,7 @@ if(!list.length){$('#howto').open=true}
 $('#isref').checked=!refItem();
 const setStep=n=>{for(let i=1;i<=4;i++){const s=$('#st'+i);s.classList.toggle('on',i===n);s.classList.toggle('done',i<n)}};
 
-/* ---------- Laboratório de pontinhos ---------- */
+/* ---------- Simulação do speckle ---------- */
 const lab=(()=>{
   const cv=$('#labcv'),cx=cv.getContext('2d'),N=cv.width,M=40,img=cx.createImageData(N,N);
   let mode='laser',run=!RM,vis=true,prev=null,score=0;
@@ -386,7 +388,7 @@ const lab=(()=>{
     if(prev&&cnt){const a=Math.min(100,200*sum/cnt);score=score*0.85+a*0.15}
     prev=cur;
     $('#labi').style.left=score+'%';
-    $('#labtxt').textContent=mode==='lanterna'?'Com a lanterna quase não há pontinhos: a luz fica lisa e o app não consegue medir quase nada.':`Nota parecida com ${fmt(score)} de 100 (${ZN[zone(score)].n.toLowerCase()}).`;
+    $('#labtxt').textContent=mode==='lanterna'?'Luz incoerente: as interferências se cancelam na média, a imagem fica uniforme e quase não há sinal para medir.':`Índice ≈ ${fmt(score)} (${ZN[zone(score)].n.toLowerCase()}).`;
   }
   let last=0;
   function loop(t){if(run&&vis&&!busyNow&&!document.hidden&&t-last>(LOW?110:55)){last=t;frame()}requestAnimationFrame(loop)}
@@ -491,25 +493,25 @@ $('#go').onclick=async()=>{
   try{
     let g;
     if(live){
-      for(let c=3;c>0;c--){$('#pt').innerHTML=`<span class="count">Mãos longe da mesa! Começando em ${c}…</span>`;await new Promise(r=>setTimeout(r,1000))}
-      $('#pt').textContent='Medindo ao vivo… ninguém encosta na mesa.';
+      for(let c=3;c>0;c--){$('#pt').innerHTML=`<span class="count">Aquisição em ${c} s. Não toque na bancada.</span>`;await new Promise(r=>setTimeout(r,1000))}
+      $('#pt').textContent='Aquisição em andamento. Não toque na bancada.';
       g=await grabLive();
     }else{
-    $('#pt').textContent='Lendo o vídeo… não feche esta tela.';
+    $('#pt').textContent='Lendo o vídeo… mantenha esta tela aberta.';
     g=await grab(LOW?0.5:1);
     if(g.drops/Math.max(1,g.N)>0.05&&g.N>=16){$('#pt').textContent='Lendo de novo, mais devagar…';const fps=g.fps;g=await grab(0.5);if(g.drops/Math.max(1,g.N)>0.05){$('#pt').textContent='Lendo quadro por quadro…';g=await grab(1,fps)}}
     }
     if(g.N<16)throw new Error('curto');
-    $('#pt').textContent='Calculando…';
+    $('#pt').textContent='Calculando o índice…';
     const r=await run({buf:g.buf,S:g.S,N:g.N,fps:g.fps});
     if(r.R===0||r.validFrac<0.02)throw new Error('escuro');
     const warns=[];
-    if(g.N<64)warns.push('O vídeo é curto demais. Grave pelo menos 10 segundos.');
-    if(r.validFrac<0.3)warns.push('A área está escura demais. Coloque o quadrado em cima do ponto de luz.');
-    if(r.sat>0.05)warns.push('Parte da luz está estourada (branca demais). Afaste um pouco o laser ou diminua o brilho da câmera.');
-    if(r.drift>0.15)warns.push('O brilho do vídeo mudou sozinho durante a gravação. Trave o brilho da câmera e grave de novo.');
+    if(g.N<64)warns.push('Gravação curta demais. Grave ao menos 10 segundos.');
+    if(r.validFrac<0.3)warns.push('A região de análise está escura demais. Posicione o quadrado sobre o ponto de luz.');
+    if(r.sat>0.05)warns.push('Há saturação: parte dos pixels está no brilho máximo. Reduza a exposição da câmera ou afaste o laser.');
+    if(r.drift>0.15)warns.push('Deriva de brilho durante a gravação (provável exposição automática). Trave a exposição da câmera e repita a medida.');
     if(live&&g.drops/Math.max(1,g.N)>0.1)warns.push('O celular não conseguiu acompanhar todos os quadros. Feche outros apps e meça de novo, ou grave com o app da câmera e use "Escolher da galeria".');
-    if(r.moved>0.08)warns.push('Parece que o celular ou a amostra se mexeu. Grave de novo sem encostar na mesa.');
+    if(r.moved>0.08)warns.push('O celular ou a amostra se deslocou durante a gravação. Repita sem tocar na bancada.');
     const mn=$('#mn').value.trim();
     const it={gv:2,src:live?'câmera ao vivo':'galeria',lock:live?camLock.slice():[],id:Date.now(),name:($('#nm').value.trim()||'Amostra').slice(0,40),ref:$('#isref').checked,min:mn===''?null:+mn,guess,
       agit:r.agit,fujii:r.fujii,im:r.im,avd:r.avd,contr:r.contr,n:g.N,fps:g.fps,drops:g.drops,warns,curve:r.curve,
@@ -519,7 +521,7 @@ $('#go').onclick=async()=>{
     render(true);$('#s-res').scrollIntoView({behavior:RM?'auto':'smooth'});
     if(!warns.length)setTimeout(confetti,500);
     setStep(live?3:1);
-  }catch(e){showErr(e.message==='escuro'?'Quase não chega luz na câmera nesta área. Amostras transparentes, como água limpa, deixam a luz passar direto: coloque um fundo branco embaixo, aproxime o laser ou ponha o quadrado sobre o ponto de luz.':e.message==='curto'?'Não consegui ler quadros suficientes. O vídeo precisa ter pelo menos 2 segundos.':'Algo deu errado ao ler o vídeo. Tente outro vídeo ou outro navegador (Chrome ou Safari).')}
+  }catch(e){showErr(e.message==='escuro'?'Quase não chega luz na câmera nesta área. Amostras transparentes, como água limpa, deixam a luz passar direto: coloque um fundo branco embaixo, aproxime o laser ou posicione o quadrado sobre o ponto de luz.':e.message==='curto'?'Não consegui ler quadros suficientes. O vídeo precisa ter pelo menos 2 segundos.':'Não foi possível ler o vídeo. Tente outro vídeo ou outro navegador (Chrome ou Safari).')}
   $('#busy').classList.add('hidden');$('#pb').style.width='0';$('#go').disabled=false;$('#auto').disabled=false;busyNow=false;capturing=false;
 };
 
@@ -533,7 +535,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function stopCam(keep){
   if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;cam.srcObject=null;SV=v;
   $('#liveBar').classList.add('hidden');
-  if(!keep){$('#pick').classList.add('hidden');box=null;frame=null;$('#fname').textContent='Nenhum vídeo escolhido';setStep(1)}
+  if(!keep){$('#pick').classList.add('hidden');box=null;frame=null;$('#fname').textContent='Nenhum vídeo selecionado';setStep(1)}
 }
 $('#camStop').onclick=()=>stopCam(false);
 $('#camBtn').onclick=async()=>{
@@ -552,7 +554,7 @@ $('#camBtn').onclick=async()=>{
   const sc=Math.min(1,(LOW?640:900)/cam.videoWidth);pc.width=Math.round(cam.videoWidth*sc);pc.height=Math.round(cam.videoHeight*sc);
   const S=Math.max(32,Math.min(boxMax(),Math.floor(Math.min(cam.videoWidth,cam.videoHeight)/3)));
   box={s:S,x:Math.round((cam.videoWidth-S)/2),y:Math.round((cam.videoHeight-S)/2)};frame=null;show=null;found=false;hist=[];
-  $('#pnote').textContent='Aponte a câmera para o ponto de luz. O quadrado verde segue o ponto mais claro até você tocar na imagem.';
+  $('#pnote').textContent='Aponte a câmera para o ponto de luz. A região de análise acompanha a área mais clara até você tocar na imagem.';
   $('#liveBar').classList.remove('hidden');$('#pick').classList.remove('hidden');$('#expoW').classList.add('hidden');$('#zoomW').classList.add('hidden');
   setStep(3);liveLoop();
   $('#lockinfo').textContent='Esperando a câmera se ajustar…';
@@ -575,12 +577,12 @@ function meters(t){
   for(let y=0;y<S;y++)for(let x=0;x+1<S;x++){const a=d[(y*S+x)*4+ch]-m,b=d[(y*S+x+1)*4+ch]-m;ab+=a*b;a2+=a*a;b2+=b*b;np++}
   const r1=a2&&b2?ab/Math.sqrt(a2*b2):0,ctr=m>0?sd/m:0,fs=sat/P;
   hist.push({t,m,cx:s?sx/s:S/2,cy:s?sy/s:S/2});while(hist.length&&t-hist[0].t>4000)hist.shift();
-  setM('#mLuz',m<20?2:m<40||m>215?1:0,m<20?'Escuro: ponha o quadrado no ponto de luz':m<40?'Um pouco escuro':m>215?'Bem claro':'Boa');
-  setM('#mEst',fs>0.05?2:fs>0.01?1:0,fs>0.05?'Sim: afaste o laser ou baixe o brilho':fs>0.01?'Um pouco':'Não, ótimo');
-  setM('#mPon',m<20?2:ctr<0.15?2:r1<0.3?1:0,m<20?'Sem luz suficiente':ctr<0.15?'Quase não aparecem: apague a luz da sala ou ajuste o foco':r1<0.3?'Muito pequenos: use o zoom ou aproxime o celular':'Bons');
+  setM('#mLuz',m<20?2:m<40||m>215?1:0,m<20?'Baixa: posicione o quadrado sobre o ponto de luz':m<40?'Um pouco baixa':m>215?'Alta':'Adequada');
+  setM('#mEst',fs>0.05?2:fs>0.01?1:0,fs>0.05?'Alta: reduza a exposição ou afaste o laser':fs>0.01?'Leve':'Nenhuma');
+  setM('#mPon',m<20?2:ctr<0.15?2:r1<0.3?1:0,m<20?'Intensidade insuficiente':ctr<0.15?'Contraste baixo: reduza a luz ambiente ou ajuste o foco':r1<0.3?'Grãos menores que 1 pixel: use o zoom ou aproxime o celular':'Bom contraste');
   if(hist.length>=8){const ms=hist.map(h=>h.m),av=a=>a.reduce((x,y)=>x+y,0)/a.length,gm=av(ms),q=Math.max(3,ms.length>>2),dr=gm>0?Math.abs(av(ms.slice(-q))-av(ms.slice(0,q)))/gm:0;
     const mv=Math.max(...hist.map(h=>Math.hypot(h.cx-hist[0].cx,h.cy-hist[0].cy)))/S;
-    setM('#mFir',dr>0.08||mv>0.08?2:dr>0.04||mv>0.04?1:0,dr>0.08?'O brilho está mudando sozinho':mv>0.08?'A luz está se mexendo: não encoste na mesa':dr>0.04?'O brilho está mudando um pouco':mv>0.04?'Quase: espere parar':'Sim')}
+    setM('#mFir',dr>0.08||mv>0.08?2:dr>0.04||mv>0.04?1:0,dr>0.08?'Deriva de brilho (exposição automática?)':mv>0.08?'Deslocamento: não toque na bancada':dr>0.04?'Leve deriva de brilho':mv>0.04?'Aguarde estabilizar':'Estável')}
   else setM('#mFir',1,'Medindo…');
 }
 async function lockCam(){
@@ -590,7 +592,7 @@ async function lockCam(){
   if(caps.focusMode){if(caps.focusMode.includes('manual')){const c={focusMode:'manual'};if(st.focusDistance!=null)c.focusDistance=st.focusDistance;await tryA(c,'focusMode','foco')}else if(caps.focusMode.includes('single-shot'))await tryA({focusMode:'single-shot'},'focusMode','foco')}
   if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('manual')){const c={whiteBalanceMode:'manual'};if(st.colorTemperature)c.colorTemperature=st.colorTemperature;await tryA(c,'whiteBalanceMode','cor')}
   camLock=got.slice();
-  $('#lockinfo').textContent=got.length?`🔒 Travado neste celular: ${got.join(', ')}.`+(got.includes('brilho')?'':' O brilho não pôde ser travado: fique de olho em "Tudo firme?".'):'Este celular não deixou o site travar a câmera. Fique de olho em "Tudo firme?": se ficar vermelho, a medida pode sair errada.';
+  $('#lockinfo').textContent=got.length?`🔒 Travado neste celular: ${got.join(', ')}.`+(got.includes('brilho')?'':' O brilho não pôde ser travado: acompanhe o indicador "Estabilidade".'):'Este celular não deixou o site travar a câmera. Acompanhe o indicador "Estabilidade": em vermelho, a medida pode ser comprometida.';
   const n=track.getSettings?track.getSettings():{};
   expoCap=got.includes('brilho')&&caps.exposureTime&&caps.exposureTime.max>caps.exposureTime.min?caps.exposureTime:null;
   $('#expoW').classList.toggle('hidden',!expoCap);
@@ -659,7 +661,7 @@ function lineChart(el,pts,xl,fmtX){
     s.innerHTML=h;
     s.onpointermove=e=>{const r=s.getBoundingClientRect(),mx=e.clientX-r.left;let bp=pts[0];for(const p of pts)if(Math.abs(X(p.x)-mx)<Math.abs(X(bp.x)-mx))bp=p;
       const hx=s.querySelector('.hx');hx.setAttribute('x1',X(bp.x));hx.setAttribute('x2',X(bp.x));hx.setAttribute('visibility','visible');
-      tip.textContent=`${fmtX(bp.x)} · movimentação ${fmt(bp.y)}`;tip.style.left=Math.min(W-60,Math.max(60,X(bp.x)))+'px';tip.style.top=Y(bp.y)+'px';tip.classList.remove('hidden')};
+      tip.textContent=`${fmtX(bp.x)} · índice ${fmt(bp.y)}`;tip.style.left=Math.min(W-60,Math.max(60,X(bp.x)))+'px';tip.style.top=Y(bp.y)+'px';tip.classList.remove('hidden')};
     s.onpointerleave=()=>{tip.classList.add('hidden');const hx=s.querySelector('.hx');if(hx)hx.setAttribute('visibility','hidden')};
   };
   if(el._ro)el._ro.disconnect();el._ro=new ResizeObserver(draw);el._ro.observe(s);draw();
@@ -676,10 +678,10 @@ function render(fresh){
     gauge(it.agit,fresh);
     const zl=$('#rZone');zl.textContent=ZN[z].n;zl.style.background=ZN[z].c;zl.style.color=ZN[z].k;
     if(fresh){zl.classList.remove('pop');void zl.offsetWidth;zl.classList.add('pop')}
-    $('#rRel').textContent=it.ref?'Esta é a medida de referência.':ref?`${fmt(it.agit/rA(ref),1)} vezes a movimentação da referência`:'Grave uma referência para comparar.';
+    $('#rRel').textContent=it.ref?'Esta é a medida de referência.':ref?`${fmt(it.agit/rA(ref),1)} vezes o índice da referência`:'Registre uma referência para comparar.';
     const rg=$('#rGuess');rg.classList.toggle('hidden',it.guess==null);
-    if(it.guess!=null)rg.textContent=it.guess===z?`Seu palpite foi "${ZN[it.guess].n}". Acertou!`:`Seu palpite foi "${ZN[it.guess].n}", mas deu "${ZN[z].n}". O que pode explicar a diferença?`;
-    $('#rWarn').innerHTML=it.warns.length?it.warns.map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join(''):'<p class="ok">✓ Gravação boa: nenhum problema encontrado.</p>';
+    if(it.guess!=null)rg.textContent=it.guess===z?`Previsão: "${ZN[it.guess].n}". Resultado: "${ZN[z].n}". Previsão confirmada.`:`Previsão: "${ZN[it.guess].n}". Resultado: "${ZN[z].n}". Previsão não confirmada: que fatores podem explicar a diferença?`;
+    $('#rWarn').innerHTML=it.warns.length?it.warns.map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join(''):'<p class="ok">✓ Controle de qualidade aprovado: nenhum problema encontrado.</p>';
     $('#rMap').src=it.map||'';$('#rFita').src=it.fita||'';
     lineChart($('#cv1'),it.curve.map(p=>({x:p.t,y:p.a})),'tempo do vídeo (segundos)',t=>fmt(t,1)+' s');
     const grp=list.filter(o=>o.name===it.name&&o.min!=null).sort((a,b)=>a.min-b.min);
@@ -694,7 +696,7 @@ function render(fresh){
   requestAnimationFrame(()=>$$('.br .tr i').forEach(i=>i.style.width=i.dataset.w+'%'));
 }
 const rows=()=>{const ref=refItem();return list.map(o=>[o.name,o.ref?'sim':'não',o.min??'',o.guess!=null?ZN[o.guess].n:'',fmt(o.agit,1),!o.ref&&ref?fmt(o.agit/rA(ref),2):'',fmt(o.fujii,4),fmt(o.im,2),fmt(o.avd,2),fmt(o.contr,3),o.n,fmt(o.fps,1),o.drops,o.warns.length,o.when])};
-const tsv=()=>[['Amostra','Referência','Minuto','Palpite','Movimentação','x referência','Fujii','MI','DAM','Contraste','Quadros','fps','Quadros perdidos','Avisos','Data'],...rows()].map(r=>r.join('\t')).join('\n');
+const tsv=()=>[['Amostra','Referência','Minuto','Previsão','Índice','x referência','Fujii','MI','DAM','Contraste','Quadros','fps','Quadros perdidos','Avisos','Data'],...rows()].map(r=>r.join('\t')).join('\n');
 
 $('#bars').onclick=e=>{const d=e.target.closest('[data-del]');if(d){list=list.filter(o=>o.id!==+d.dataset.del);if(!list.find(o=>o.id===selId))selId=list.length?list[list.length-1].id:null;save();render();return}
   const r=e.target.closest('.br');if(r){selId=+r.dataset.id;render(true);$('#s-res').scrollIntoView({behavior:RM?'auto':'smooth'})}};
@@ -730,7 +732,7 @@ function plot(g,x,y,w,h,series,xl){
   g.textAlign='center';const ticks=x1>x0?[x0,(x0+x1)/2,x1]:[x0];
   for(const t of ticks)g.fillText(series.fmtX(t),X(t),B+30);
   g.fillText(xl,(L+R)/2,B+60);
-  g.save();g.translate(x+20,(T+B)/2);g.rotate(-Math.PI/2);g.fillText('nota de movimentação (0–100)',0,0);g.restore();g.textAlign='left';
+  g.save();g.translate(x+20,(T+B)/2);g.rotate(-Math.PI/2);g.fillText('índice de movimentação (0–100)',0,0);g.restore();g.textAlign='left';
   for(const s of series){g.strokeStyle=s.c;g.lineWidth=4;g.lineJoin='round';g.beginPath();s.pts.forEach((p,i)=>i?g.lineTo(X(p.x),Y(p.y)):g.moveTo(X(p.x),Y(p.y)));g.stroke();
     if(s.pts.length<=30)for(const p of s.pts){g.fillStyle=ZN[zone(p.y)].h;g.beginPath();g.arc(X(p.x),Y(p.y),8,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}}
 }
@@ -745,34 +747,34 @@ async function exportImg(k){
     for(const [a,b,i] of arcs){g.strokeStyle=ZN[i].h;g.beginPath();g.arc(cx,cy,R,Math.PI+Math.PI*a/100,Math.PI+Math.PI*b/100);g.stroke()}
     const ang=Math.PI+Math.PI*Math.min(100,it.agit)/100;g.strokeStyle='#11201a';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+135*Math.cos(ang),cy+135*Math.sin(ang));g.stroke();g.lineCap='butt';
     g.fillStyle='#11201a';g.beginPath();g.arc(cx,cy,16,0,7);g.fill();
-    g.textAlign='center';g.font=`800 88px ${HF}`;g.fillText(fmt(it.agit),cx,cy+100);g.font=`22px ${FT}`;g.fillStyle='#4b5e55';g.fillText('de 100',cx,cy+132);g.textAlign='left';
+    g.textAlign='center';g.font=`800 88px ${HF}`;g.fillText(fmt(it.agit),cx,cy+100);g.font=`22px ${FT}`;g.fillStyle='#4b5e55';g.fillText('índice (0–100)',cx,cy+132);g.textAlign='left';
     const x=640;g.font=`bold 30px ${FT}`;const zw=g.measureText(ZN[z].n).width+40;g.fillStyle=ZN[z].h;g.beginPath();g.roundRect?g.roundRect(x,190,zw,52,26):g.rect(x,190,zw,52);g.fill();g.fillStyle=ZN[z].k;g.fillText(ZN[z].n,x+20,227);
     g.fillStyle='#11201a';g.font=`24px ${FT}`;let yy=300;
-    const lines=[it.ref?'Esta é a medida de referência.':ref?`${fmt(it.agit/rA(ref),1)} vezes a movimentação da referência`:'Sem referência para comparar.'];
-    if(it.guess!=null)lines.push(`Palpite: ${ZN[it.guess].n}${it.guess===z?' (acertou!)':''}`);
-    lines.push(it.warns.length?`⚠ ${it.warns.length} aviso(s) na gravação`:'✓ Gravação sem problemas');
+    const lines=[it.ref?'Esta é a medida de referência.':ref?`${fmt(it.agit/rA(ref),1)} vezes o índice da referência`:'Sem referência para comparar.'];
+    if(it.guess!=null)lines.push(`Previsão: ${ZN[it.guess].n} (${it.guess===z?'confirmada':'não confirmada'})`);
+    lines.push(it.warns.length?`⚠ ${it.warns.length} aviso(s) na gravação`:'✓ Controle de qualidade aprovado');
     for(const l of lines){fitT(g,l,x,yy,520);yy+=44}
     levels(g,40,580);return[c,`luz-viva_${slug(it.name)}${it.min!=null?'_min'+fmin(it.min):''}_resultado.png`];
   }
   if(k==='map'||k==='fita'){
     const src=k==='map'?it.map:it.fita;if(!src)return null;const im=await loadImg(src);
     if(k==='map'){
-      const [c,g]=sheet(1000,1120,lbl(it),`Mapa de movimentação · nota ${fmt(it.agit)} (${ZN[zone(it.agit)].n.toLowerCase()})`);
+      const [c,g]=sheet(1000,1120,lbl(it),`Mapa de movimentação · índice ${fmt(it.agit)} (${ZN[zone(it.agit)].n.toLowerCase()})`);
       g.imageSmoothingEnabled=false;g.drawImage(im,100,140,800,800);
       const gr=g.createLinearGradient(100,0,900,0);['#eef5fe','#9dc8f7','#338ced','#1757ac','#0e3d7e'].forEach((col,i)=>gr.addColorStop(i/4,col));
       g.fillStyle=gr;g.fillRect(100,975,800,24);g.font=`20px ${FT}`;g.fillStyle='#11201a';g.fillText('parado',100,1030);g.textAlign='right';g.fillText('muita movimentação',900,1030);g.textAlign='left';
       g.fillStyle='#7d827f';g.fillRect(100,1052,20,20);g.fillStyle='#11201a';g.fillText('cinza = escuro demais para medir',130,1069);
       return[c,`luz-viva_${slug(it.name)}${it.min!=null?'_min'+fmin(it.min):''}_mapa.png`];
     }
-    const [c,g]=sheet(1200,720,lbl(it),'Fita do tempo: cada linha é um pontinho de luz ao longo do vídeo');
+    const [c,g]=sheet(1200,720,lbl(it),'THSP: cada linha é um ponto da região de análise ao longo da gravação');
     g.imageSmoothingEnabled=false;g.drawImage(im,40,140,1120,440);g.font=`20px ${FT}`;g.fillStyle='#11201a';
     g.fillText('← começo do vídeo',40,612);g.textAlign='right';g.fillText('fim do vídeo →',1160,612);g.textAlign='left';
-    g.fillStyle='#4b5e55';g.fillText('Riscos retos = parado · chuvisco = muita movimentação',40,650);
+    g.fillStyle='#4b5e55';g.fillText('Linhas contínuas = pouca mudança · aspecto granulado = muita movimentação',40,650);
     return[c,`luz-viva_${slug(it.name)}${it.min!=null?'_min'+fmin(it.min):''}_fita.png`];
   }
   if(k==='cv'||k==='min'){
     let series,title,sub,xl,fn;
-    if(k==='cv'){series=[{name:lbl(it),c:'#2370cd',pts:it.curve.map(p=>({x:p.t,y:p.a}))}];series.fmtX=t=>fmt(t,1)+' s';title=lbl(it);sub='Movimentação durante o vídeo';xl='tempo do vídeo (segundos)';fn=`luz-viva_${slug(it.name)}${it.min!=null?'_min'+fmin(it.min):''}_no-video.png`}
+    if(k==='cv'){series=[{name:lbl(it),c:'#2370cd',pts:it.curve.map(p=>({x:p.t,y:p.a}))}];series.fmtX=t=>fmt(t,1)+' s';title=lbl(it);sub='Série temporal do índice durante a gravação';xl='tempo do vídeo (segundos)';fn=`luz-viva_${slug(it.name)}${it.min!=null?'_min'+fmin(it.min):''}_no-video.png`}
     else{const grp=list.filter(o=>o.name===it.name&&o.min!=null).sort((a,b)=>a.min-b.min);if(grp.length<2)return null;
       series=[{name:it.name,c:'#2370cd',pts:grp.map(o=>({x:o.min,y:o.agit}))}];series.fmtX=t=>'min '+fmin(t);title=it.name;sub='Movimentação ao longo dos minutos';xl='minuto da medida';fn=`luz-viva_${slug(it.name)}_minutos.png`}
     const [c,g]=sheet(1200,760,title,sub);legendS(g,40,150,series);plot(g,30,180,1140,480,series,xl);levels(g,40,700);return[c,fn];
