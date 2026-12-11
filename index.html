@@ -292,17 +292,6 @@ th:first-child,td:first-child{text-align:left}
     <p>A luz da lanterna mistura muitas cores e ondas desencontradas, então os pontinhos se apagam na média. Teste no Laboratório de pontinhos!</p>
     <p>Se algo se mexe na amostra, mesmo pequeno demais para o olho ver (o líquido evaporando, as leveduras do fermento, partículas boiando na água), os pontinhos <b>piscam e mudam</b>. A luz entra só um pouquinho na amostra, então o app percebe o que acontece na superfície e logo abaixo dela, não no fundo. O app compara cada quadro do vídeo com o seguinte e transforma isso na <b>nota de movimentação</b>.</p>
   </details>
-  <details class="box">
-    <summary>Para o professor</summary>
-    <div class="row">
-      <label class="f" style="flex:0 1 220px">Cor do laser<select id="chan"><option value="1">Verde (520–532 nm)</option><option value="0">Vermelho</option><option value="2">Azul/violeta</option></select></label>
-      <label class="f" style="flex:0 1 220px">Quadros por medida<select id="nmax"><option>128</option><option selected>256</option><option>512</option></select></label>
-    </div>
-    <p class="mut">Nota de movimentação = 200 × média de |I<sub>k</sub>−I<sub>k+1</sub>|/(I<sub>k</sub>+I<sub>k+1</sub>) sobre os pixels com brilho médio ≥ 15 (método de Fujii, escala 0–100). Níveis: zero movimentação &lt; 5 (no nível do ruído de uma referência parada, não um zero absoluto), pouca 5–15, média 15–45, alta ≥ 45 (limites provisórios). MI = momento de inércia e DAM = média das diferenças absolutas, ambos da matriz de co-ocorrência do THSP (512 pixels). Contraste = σ/μ temporal médio. Na comparação "× referência", uma referência com nota abaixo de 1 é contada como 1, para a razão não explodir. O Laboratório de pontinhos é uma simulação (laser: soma de 40 ondas com fases que mudam aos poucos; lanterna: média de vários padrões sorteados a cada quadro, como faz a luz sem coerência), não uma medida.</p>
-    <p class="mut">Câmera ao vivo: o app pede a câmera traseira (1280×720, 30 quadros/s), espera 1,5 s para ela se ajustar e então tenta travar exposição, foco e balanço de branco (nem todo celular ou navegador permite; o app mostra o que conseguiu travar). Os medidores olham só o quadrado: luz = brilho médio; branco demais = parte com brilho ≥ 250; pontinhos = contraste espacial σ/μ e semelhança entre pixels vizinhos (se os vizinhos forem quase independentes, os pontinhos estão menores que um pixel e o zoom ajuda); tudo firme = variação do brilho e do centro da luz nos últimos 4 s. Os limites dos medidores são provisórios. Em aparelhos mais simples o app usa um quadrado menor (até 128 pixels) e lê o vídeo mais devagar. Depois de aberto uma vez com internet, o site fica guardado no aparelho e funciona sem rede.</p>
-    <div class="scroll"><table id="tbl"></table></div>
-    <div class="row"><button id="copy">Copiar tabela (para planilha)</button><button id="dl" class="hidden">Baixar CSV</button><span id="copied" class="mut"></span></div>
-  </details>
 </section>
 </main>
 
@@ -357,10 +346,7 @@ let list=[];try{list=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){list=[
 list.forEach(o=>{if(!o.gv){if(o.guess!=null)o.guess=o.guess+1;o.gv=2}});
 let selId=list.length?list[list.length-1].id:null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){try{localStorage.setItem(KEY,JSON.stringify(list.map(o=>({...o,map:'',fita:''}))))}catch(_){}}};
-const opt={chan:1,nmax:256};try{Object.assign(opt,JSON.parse(localStorage.getItem(KEY+'.opt')||'{}'))}catch(e){}
-$('#chan').value=opt.chan;$('#nmax').value=opt.nmax;
-const saveOpt=()=>{opt.chan=+$('#chan').value;opt.nmax=+$('#nmax').value;try{localStorage.setItem(KEY+'.opt',JSON.stringify(opt))}catch(e){}};
-$('#chan').onchange=saveOpt;$('#nmax').onchange=saveOpt;
+const opt={chan:1,nmax:256};
 const rA=r=>Math.max(1,r.agit);
 const refItem=()=>{for(let i=list.length-1;i>=0;i--)if(list[i].ref)return list[i];return null};
 if(!list.length){$('#howto').open=true}
@@ -699,8 +685,6 @@ function render(fresh){
     <span class="v">${fmt(o.agit)}${!o.ref&&ref?' · '+fmt(o.agit/rA(ref),1)+'×':''}</span>
     <button class="x" data-del="${o.id}" aria-label="Apagar ${esc(o.name)}">Apagar</button></div>`).join(''):'<div class="empty">Nenhuma medida ainda.</div>';
   requestAnimationFrame(()=>$$('.br .tr i').forEach(i=>i.style.width=i.dataset.w+'%'));
-  const cols=['Amostra','Referência','Minuto','Palpite','Movimentação (0–100)','× referência','Fujii','MI','DAM','Contraste','Quadros','fps','Quadros perdidos','Avisos','Data'];
-  $('#tbl').innerHTML=`<thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows().map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 const rows=()=>{const ref=refItem();return list.map(o=>[o.name,o.ref?'sim':'não',o.min??'',o.guess!=null?ZN[o.guess].n:'',fmt(o.agit,1),!o.ref&&ref?fmt(o.agit/rA(ref),2):'',fmt(o.fujii,4),fmt(o.im,2),fmt(o.avd,2),fmt(o.contr,3),o.n,fmt(o.fps,1),o.drops,o.warns.length,o.when])};
 const tsv=()=>[['Amostra','Referência','Minuto','Palpite','Movimentação','x referência','Fujii','MI','DAM','Contraste','Quadros','fps','Quadros perdidos','Avisos','Data'],...rows()].map(r=>r.join('\t')).join('\n');
@@ -711,9 +695,7 @@ $('#bars').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.c
 $('#clr').onclick=()=>$('#confirm').classList.remove('hidden');
 $('#clrN').onclick=()=>$('#confirm').classList.add('hidden');
 $('#clrY').onclick=()=>{list=[];selId=null;save();$('#confirm').classList.add('hidden');$('#isref').checked=true;render()};
-$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(tsv());$('#copied').textContent='Copiado! Cole numa planilha.'}catch(e){$('#copied').textContent='Não consegui copiar neste navegador.'}};
 let framed=true;try{framed=window.self!==window.top}catch(e){}
-if(!framed){$('#dl').classList.remove('hidden');$('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+tsv().replace(/\t/g,';')],{type:'text/csv'}));a.download='luz-viva-medidas.csv';a.click()}}
 /* ---------- Baixar gráficos como imagem ---------- */
 const FT='"Atkinson Hyperlegible",system-ui,sans-serif',HF='"Baloo 2","Atkinson Hyperlegible",system-ui,sans-serif';
 const slug=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase().slice(0,40)||'amostra';
