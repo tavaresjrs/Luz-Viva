@@ -119,7 +119,7 @@ th:first-child,td:first-child{text-align:left}
 <canvas id="fx" aria-hidden="true"></canvas>
 <header class="hero">
   <div class="hero-in">
-    <div><h1>Luz Viva</h1><p>Um laser verde e o seu celular viram um medidor de coisas que se mexem por dentro.</p></div>
+    <div><h1>Luz Viva</h1><p>Um laser verde e o seu celular viram um medidor de movimentos pequenos demais para o olho ver.</p></div>
     <svg viewBox="0 0 420 200" aria-hidden="true">
       <rect x="20" y="160" width="380" height="12" rx="6" fill="#06301f"/>
       <rect x="62" y="118" width="12" height="42" fill="#2a8f61"/><rect x="48" y="154" width="40" height="8" rx="3" fill="#2a8f61"/>
@@ -148,7 +148,7 @@ th:first-child,td:first-child{text-align:left}
   <div class="lab">
     <canvas class="labcv" id="labcv" width="110" height="110" aria-label="Simulação dos pontinhos de luz do laser"></canvas>
     <div>
-      <label class="f" for="labs">Quanto a amostra se mexe por dentro</label>
+      <label class="f" for="labs">Quanto a amostra se agita</label>
       <input type="range" id="labs" min="0" max="100" value="35">
       <div class="zones"><span>nada</span><span>muito</span></div>
       <h3>Que luz está batendo?</h3>
@@ -180,7 +180,7 @@ th:first-child,td:first-child{text-align:left}
       <li>Grave <b>pelo menos 10 segundos</b> sem mexer em nada.</li>
       <li><b>Nunca olhe direto para o laser</b> nem aponte para os olhos de ninguém.</li>
     </ol>
-    <p class="mut">Comece sempre pela <b>referência</b>: algo que não se mexe por dentro, como a peça da bancada ou um papel.</p>
+    <p class="mut">Comece sempre pela <b>referência</b>: algo que fica totalmente parado, como a peça da bancada ou um papel.</p>
   </details>
   <div class="row">
     <label class="f">Nome da amostra<input type="text" id="nm" placeholder="Ex.: fermento com açúcar" maxlength="40"></label>
@@ -257,7 +257,7 @@ th:first-child,td:first-child{text-align:left}
     <summary>O que está acontecendo?</summary>
     <p>A luz do laser é muito organizada: uma cor só, com as ondas andando juntas. Quando bate numa superfície áspera, cada pedacinho manda luz para a câmera, e essas ondas se somam (ponto claro) ou se apagam (ponto escuro). Por isso aparecem os <b>pontinhos de luz</b>.</p>
     <p>A luz da lanterna mistura muitas cores e ondas desencontradas, então os pontinhos se apagam na média. Teste no Laboratório de pontinhos!</p>
-    <p>Se algo se mexe dentro da amostra (líquido evaporando, leveduras do fermento, partículas boiando), os pontinhos <b>piscam e mudam</b>. O app compara cada quadro do vídeo com o seguinte e transforma isso na <b>nota de agitação</b>.</p>
+    <p>Se algo se mexe na amostra, mesmo pequeno demais para o olho ver (o líquido evaporando, as leveduras do fermento, partículas boiando na água), os pontinhos <b>piscam e mudam</b>. A luz entra só um pouquinho na amostra, então o app percebe o que acontece na superfície e logo abaixo dela, não no fundo. O app compara cada quadro do vídeo com o seguinte e transforma isso na <b>nota de agitação</b>.</p>
   </details>
   <details class="box">
     <summary>Para o professor</summary>
