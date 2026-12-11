@@ -1,20 +1,21 @@
 # Luz Viva — medidor de agitação com laser
 
-Aplicativo web para uso escolar que mede a "agitação" de amostras (fermento, esmalte secando, água com leite etc.) a partir de vídeos de um laser verde gravados com o celular, usando a técnica de biospeckle (speckle dinâmico).
+Aplicativo web para uso escolar que mede a movimentação de amostras (fermento, esmalte secando, água com leite etc.) a partir de vídeos de um laser verde gravados com o celular, usando a técnica de biospeckle (speckle dinâmico).
 
 ## Como usar
 
 Abra o site no navegador do celular (Chrome ou Safari). Meça primeiro uma **referência** (algo parado) e depois as amostras, de um destes jeitos:
 
 - **Medir com a câmera (ao vivo):** o app abre a câmera traseira, tenta travar brilho, foco e cor (quando o celular permite) e mostra quatro medidores antes da medida: luz, branco demais, pontinhos e "tudo firme?". Quando o celular permite, aparecem controles de brilho e zoom.
-- **Escolher vídeo gravado:** para vídeos feitos com o app da câmera.
+- **Escolher da galeria:** para vídeos já gravados com o app da câmera.
 
 Tudo é calculado no próprio aparelho: nenhum vídeo é enviado para a internet. Depois de aberto uma vez com internet, o site fica guardado e **funciona sem rede**. Em aparelhos mais simples, o app usa uma área menor e lê o vídeo mais devagar.
 
 ## O que o app calcula
 
-- **Nota de agitação (0–100):** média do método de Fujii, |Iₖ − Iₖ₊₁| / (Iₖ + Iₖ₊₁), sobre a área marcada.
-- **Mapa de agitação:** o mesmo cálculo, pixel a pixel.
+- **Nota de movimentação (0–100):** classificada em zero (< 5), pouca (5–15), média (15–45) e alta (≥ 45) movimentação (limites provisórios); média do método de Fujii, |Iₖ − Iₖ₊₁| / (Iₖ + Iₖ₊₁), sobre a área marcada.
+- **Mapa de movimentação:** o mesmo cálculo, pixel a pixel.
+- **Imagens para baixar:** resultado, mapa, fita do tempo, gráfico no vídeo, evolução nos minutos e comparação, com o nome da amostra.
 - **Fita do tempo (THSP), momento de inércia e média das diferenças absolutas:** na seção "Para o professor".
 
 ## Referências
