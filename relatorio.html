@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luz Viva — relatório do experimento</title>
+<meta name="theme-color" content="#0b4a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: encorajador e direto, para alunos do ensino médio.
+   IDEA: a própria folha do relatório é o formulário: o grupo escreve nos espaços dele, o app preenche o resto.
+   PICTURE: a folha A4 com tabela, barras e linhas das medidas do aparelho.
+   COLOUR and TYPE: mesma identidade do Luz Viva; níveis em anil, azul-petróleo, âmbar e coral; Baloo 2 + Atkinson Hyperlegible.
+   LAYOUT: barra do topo, cartão de escolhas, folha, barra de ações fixa no rodapé. */
+:root{color-scheme:light dark;--bg:light-dark(#eef3ef,#0d1411);--card:light-dark(#fff,#16201b);--ink:light-dark(#11201a,#e8f1ec);--mut:light-dark(#4b5e55,#a6b8ae);--line:light-dark(#dce6e0,#2b3832);--soft:light-dark(#eef6f1,#1b2822);--forest:#0b4a33;--btn:light-dark(#0b4a33,#36f28f);--btnink:light-dark(#fff,#08130e);--warn:light-dark(#8a4b00,#ffc46b);--warnbg:light-dark(#fff3dd,#2f2414)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;padding-bottom:110px}
+h1,h2,h3{font-family:"Baloo 2","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.1}
+.top{background:radial-gradient(120% 160% at 85% 30%,#13704c 0%,#0b4a33 55%,#062b1e 100%);color:#eafff3;padding:14px max(4vw,14px) 18px}
+.top-in{max-width:880px;margin:0 auto}
+.top a{color:#bdeccf;font-weight:700;text-decoration:none;display:inline-block;min-height:40px;padding:8px 0}
+.top h1{margin:2px 0 0;font-size:clamp(30px,6vw,42px);color:#fff}
+.top p{margin:4px 0 0;color:#bdeccf;max-width:52ch}
+main{max-width:880px;margin:0 auto;padding:0 max(3vw,10px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:16px 0}
+.card h2{font-size:22px;margin:0 0 6px}
+.mut{color:var(--mut);font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 16px}
+.opt{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}
+.opt input{width:22px;height:22px;accent-color:var(--forest);flex:none}
+.empty{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:14px 16px;font-weight:700}
+.empty a{color:inherit}
+button,.btn{font:inherit;font-weight:700;font-size:16px;min-height:46px;padding:10px 18px;border-radius:999px;border:2px solid var(--btn);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri{background:var(--btn);color:var(--btnink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid #2f8cf0;outline-offset:2px}
+.who{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;vertical-align:2px}
+.who.a{background:#fff1d6;color:#7a4a00}.who.p{background:#dff3ea;color:#0b4a33}
+/* folha */
+.paper{background:#fff;color:#11201a;color-scheme:light;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.16);padding:clamp(18px,5vw,44px) clamp(16px,5vw,48px) 30px;font-size:15px;line-height:1.45;margin:16px 0}
+.phead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:4px solid #0b4a33;padding-bottom:10px;flex-wrap:wrap}
+.phead h2{font-size:clamp(24px,5vw,30px);margin:0}
+.brand{font-family:"Baloo 2",sans-serif;font-weight:800;color:#0b4a33;text-align:right;font-size:15px}
+.brand small{display:block;font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400;color:#4b5e55;font-size:12px}
+.paper h3{font-size:18px;margin:24px 0 8px;color:#0b4a33;border-bottom:2px solid #dce6e0;padding-bottom:2px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px}
+.paper label{display:block;font-weight:700;font-size:14px;margin:8px 0 2px}
+.fld{width:100%;font:inherit;font-size:16px;color:#11201a;background:#fbfdfb;border:2px solid #cfdcd4;border-radius:10px;padding:8px 10px;resize:vertical}
+textarea.fld{min-height:76px}
+.fld::placeholder{color:#8a9a91}
+.pv{display:none;white-space:pre-wrap;border-bottom:1px solid #9aa8a0;min-height:22px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:5px 6px;border-bottom:1px solid #dce6e0;text-align:right;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+th{font-size:12px;color:#4b5e55}
+tr.off td{opacity:.4}
+.lv{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;color:#fff}
+.inc{width:20px;height:20px;accent-color:#0b4a33}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#4b5e55;margin-top:4px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.rbars{display:flex;flex-direction:column;gap:8px}
+.rb{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.rb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb .tr{height:20px;background:#eef6f1;border-radius:4px;overflow:hidden}.rb .tr i{display:block;height:100%}
+.rb span{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.rb{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "t t"}.rb b{grid-area:n}.rb span{grid-area:v}.rb .tr{grid-area:t}}
+@media(max-width:560px){.brand{text-align:left}}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.maps figure{margin:0;font-size:12px;text-align:center}
+.maps img{width:100%;aspect-ratio:1;border-radius:6px;display:block;image-rendering:pixelated;background:#888}
+.ok{color:#0f7a5f;font-weight:700}.wn{color:#8a4b00;font-weight:700}
+.note{font-size:13px;color:#4b5e55}
+svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.pfoot{margin-top:24px;border-top:1px solid #dce6e0;padding-top:8px;font-size:12px;color:#4b5e55}
+[data-s].hide{display:none}
+/* ações */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08);padding:10px max(3vw,10px);z-index:5}
+.bar-in{max-width:880px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button{font-size:15px;min-height:42px;padding:8px 14px}
+.bar .msg{font-size:14px;color:var(--mut);flex:1 1 160px}
+.hidden{display:none!important}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .top,.bar,.card,.noprint{display:none!important}
+  main{max-width:none;padding:0}
+  .paper{box-shadow:none;padding:0;margin:0;border-radius:0}
+  .fld{display:none}.pv{display:block}
+  tr.off{display:none}
+  .paper h3{break-after:avoid}
+  section{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a href="index.html">← Voltar ao Luz Viva</a>
+  <h1>Relatório do experimento</h1>
+  <p>Escrevam as respostas do grupo nos espaços da folha. As tabelas e os gráficos o app preenche sozinho com as medidas deste aparelho.</p>
+</div></header>
+
+<main>
+  <div id="none" class="empty hidden">Ainda não há medidas neste aparelho. <a href="index.html">Volte ao Luz Viva</a>, faça as medidas e depois gere o relatório.</div>
+
+  <section class="card noprint">
+    <h2>O que entra no relatório</h2>
+    <p class="mut">Desmarque o que o grupo não quer entregar. As respostas ficam guardadas neste aparelho até vocês apagarem.</p>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <article class="paper" id="paper">
+    <div class="phead">
+      <div><h2>Relatório do experimento</h2><div style="color:#4b5e55">Medindo a movimentação de amostras com laser</div></div>
+      <div class="brand">Luz Viva<small id="gen"></small></div>
+    </div>
+
+    <section data-s="1">
+      <h3>1. Identificação <span class="who a noprint">vocês</span></h3>
+      <div class="grid2">
+        <div><label for="f_escola">Escola</label><input class="fld" id="f_escola" data-f="escola" maxlength="80" placeholder="Nome da escola"><div class="pv"></div></div>
+        <div><label for="f_turma">Turma</label><input class="fld" id="f_turma" data-f="turma" maxlength="40" placeholder="Ex.: 2º ano B"><div class="pv"></div></div>
+        <div><label for="f_grupo">Grupo (nomes)</label><input class="fld" id="f_grupo" data-f="grupo" maxlength="160" placeholder="Ex.: Ana, Bruno, Carla"><div class="pv"></div></div>
+        <div><label for="f_data">Data</label><input class="fld" id="f_data" data-f="data" maxlength="20"><div class="pv"></div></div>
+      </div>
+    </section>
+
+    <section data-s="2">
+      <h3>2. Pergunta e hipótese <span class="who a noprint">vocês</span></h3>
+      <label for="f_perg">O que queremos descobrir?</label><textarea class="fld" id="f_perg" data-f="pergunta" maxlength="600" placeholder="Ex.: O açúcar faz o fermento se movimentar mais?"></textarea><div class="pv"></div>
+      <label for="f_hip">O que achamos que vai acontecer, e por quê?</label><textarea class="fld" id="f_hip" data-f="hipotese" maxlength="800" placeholder="Escrevam antes de medir, se possível."></textarea><div class="pv"></div>
+    </section>
+
+    <section data-s="3">
+      <h3>3. Montagem <span class="noprint"><span class="who a">vocês</span> <span class="who p">app</span></span></h3>
+      <p style="margin:0" id="mont"></p>
+      <div class="grid2">
+        <div><label for="f_luz">Luz da sala</label><input class="fld" id="f_luz" data-f="luz" maxlength="80" placeholder="Ex.: apagada, bancada coberta"><div class="pv"></div></div>
+        <div><label for="f_cond">Outras condições</label><input class="fld" id="f_cond" data-f="cond" maxlength="120" placeholder="Ex.: água morna, 1 colher de açúcar"><div class="pv"></div></div>
+      </div>
+    </section>
+
+    <section data-s="4">
+      <h3>4. Resultados <span class="who p noprint">app</span></h3>
+      <p class="note noprint">Desmarque as medidas que não devem entrar (por exemplo, testes que deram errado).</p>
+      <div class="scroll"><table><thead><tr><th class="noprint">Usar</th><th>Amostra</th><th>Minuto</th><th>Nota</th><th>Nível</th><th>× referência</th><th>Palpite</th><th>Gravação</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="legend" id="lg"></div>
+    </section>
+
+    <section data-s="5">
+      <h3>5. Comparação das amostras <span class="who p noprint">app</span></h3>
+      <p class="note" style="margin:0 0 4px">Para cada amostra, a última medida feita.</p>
+      <div id="bars" class="rbars"></div>
+    </section>
+
+    <section data-s="6">
+      <h3>6. Movimentação ao longo do tempo <span class="who p noprint">app</span></h3>
+      <svg id="lines" width="100%" viewBox="0 0 720 290" role="img" aria-label="Linhas da nota ao longo dos minutos"></svg>
+      <p class="note hidden" id="nolines">Para este gráfico, meçam a mesma amostra (com o mesmo nome) em pelo menos dois minutos diferentes.</p>
+    </section>
+
+    <section data-s="7">
+      <h3>7. Mapas de movimentação <span class="who p noprint">app</span></h3>
+      <div class="maps" id="maps"></div>
+      <div class="legend"><span style="--c:#eef5fe">parado</span><span style="--c:#0e3d7e">muita movimentação</span><span style="--c:#7d827f">escuro demais</span></div>
+    </section>
+
+    <section data-s="8">
+      <h3>8. Palpites <span class="who p noprint">app</span></h3>
+      <p id="pal" style="margin:0"></p>
+    </section>
+
+    <section data-s="9">
+      <h3>9. Qualidade das gravações <span class="who p noprint">app</span></h3>
+      <p id="qual" style="margin:0"></p>
+    </section>
+
+    <section data-s="10">
+      <h3>10. Conclusão <span class="who a noprint">vocês</span></h3>
+      <div id="concl"></div>
+    </section>
+
+    <section data-s="11">
+      <h3>11. Como o app mede <span class="who p noprint">app</span></h3>
+      <p style="margin:0" id="como"></p>
+    </section>
+
+    <div class="pfoot">Luz Viva · medidor de movimentação com laser · método de Fujii et al., Applied Optics 26, 5321 (1987).</div>
+  </article>
+
+  <p class="mut noprint" style="text-align:center"><button id="wipe">Apagar as respostas do grupo</button></p>
+</main>
+
+<div class="bar"><div class="bar-in">
+  <button class="pri" id="bPdf">⬇ Baixar PDF</button>
+  <button id="bShare" class="hidden">Compartilhar (WhatsApp, e-mail…)</button>
+  <button id="bWa" class="hidden">WhatsApp</button>
+  <button id="bMail" class="hidden">E-mail</button>
+  <button id="bPrint">🖨 Imprimir</button>
+  <span class="msg" id="msg" aria-live="polite"></span>
+</div></div>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,d=0)=>Number(x).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmin=m=>fmt(m,Number.isInteger(m)?0:1);
+const ZN=[{n:'Zero',h:'#5b6fc7',k:'#fff'},{n:'Pouca',h:'#1fa89a',k:'#fff'},{n:'Média',h:'#f2a516',k:'#2a1a00'},{n:'Alta',h:'#f2545b',k:'#fff'}];
+const RANGES=['< 5','5–15','15–45','≥ 45'];
+const zone=a=>a<5?0:a<15?1:a<45?2:3;
+const rA=r=>Math.max(1,r.agit);
+const COLS=['#2370cd','#9a5bd6','#e0732f','#1f9e6e','#c2417a','#5b6470'];
+const KEY='luzviva.v1',RK=KEY+'.rel';
+let list=[];try{list=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){list=[]}
+list.forEach(o=>{if(!o.gv){if(o.guess!=null)o.guess=o.guess+1;o.gv=2}});
+let st={f:{},off:[],parts:null};try{Object.assign(st,JSON.parse(localStorage.getItem(RK)||'{}'))}catch(e){}
+const PARTS=['Identificação','Pergunta e hipótese','Montagem','Tabela de resultados','Comparação das amostras','Movimentação ao longo do tempo','Mapas de movimentação','Palpites','Qualidade das gravações','Conclusão','Como o app mede'];
+if(!st.parts)st.parts={1:1,2:1,3:0,4:1,5:1,6:1,7:0,8:1,9:0,10:1,11:0};
+const QS=[['c1','Qual amostra teve mais movimentação? E qual teve menos?'],['c2','A hipótese do grupo se confirmou? Usem os números da tabela.'],['c3','A movimentação mudou com o tempo? O que pode explicar isso?'],['c4','O que pode ter atrapalhado as medidas? O que fariam diferente?']];
+const COMO='O laser forma pontinhos de luz na amostra. Quando algo se mexe na superfície ou logo abaixo dela, os pontinhos piscam. O app compara cada quadro do vídeo com o seguinte e transforma isso numa nota de 0 a 100. Níveis: zero (menos de 5, igual a uma referência parada), pouca (5 a 15), média (15 a 45) e alta (45 ou mais). Os limites são provisórios.';
+const save=()=>{try{localStorage.setItem(RK,JSON.stringify(st))}catch(e){}};
+const now=new Date();
+$('#gen').textContent='gerado em '+now.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+if(!st.f.data)st.f.data=now.toLocaleDateString('pt-BR');
+$('#concl').innerHTML=QS.map(([k,q])=>`<label for="f_${k}">${q}</label><textarea class="fld" id="f_${k}" data-f="${k}" maxlength="1200"></textarea><div class="pv"></div>`).join('');
+$('#como').textContent=COMO;
+$$('.fld').forEach(el=>{el.value=st.f[el.dataset.f]||'';const pv=el.nextElementSibling;pv.textContent=el.value;
+  el.addEventListener('input',()=>{st.f[el.dataset.f]=el.value;pv.textContent=el.value;save()})});
+$('#opts').innerHTML=PARTS.map((n,i)=>`<label class="opt"><input type="checkbox" data-k="${i+1}" ${st.parts[i+1]?'checked':''}> ${i+1}. ${n}</label>`).join('');
+const syncParts=()=>$$('[data-s]').forEach(s=>s.classList.toggle('hide',!st.parts[s.dataset.s]));
+$('#opts').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){st.parts[k]=e.target.checked?1:0;save();syncParts()}});
+syncParts();
+$('#lg').innerHTML=ZN.map((z,i)=>`<span style="--c:${z.h}">${z.n} movimentação (${RANGES[i]})</span>`).join('');
+
+const lbl=o=>o.name+(o.ref&&!/refer/i.test(o.name)?' (referência)':'')+(o.min!=null?` · min ${fmin(o.min)}`:'');
+const used=()=>list.filter(o=>!st.off.includes(o.id));
+const refOf=L=>{for(let i=L.length-1;i>=0;i--)if(L[i].ref)return L[i];return null};
+const lastBy=L=>{const m=new Map();L.forEach(o=>m.set(o.name,o));return[...m.values()]};
+const groups=L=>{const m=new Map();L.filter(o=>o.min!=null).forEach(o=>{if(!m.has(o.name))m.set(o.name,[]);m.get(o.name).push(o)});return[...m.entries()].filter(([,a])=>a.length>=2).map(([n,a])=>({n,a:a.slice().sort((x,y)=>x.min-y.min)}))};
+const qualTxt=o=>o.warns&&o.warns.length?'aviso':'boa';
+
+let printing=false;
+function render(){
+  $('#none').classList.toggle('hidden',list.length>0);
+  const U=used(),ref=refOf(U);
+  // montagem
+  const srcs=[...new Set(U.map(o=>o.src).filter(Boolean))],locks=[...new Set(U.flatMap(o=>o.lock||[]))];
+  $('#mont').innerHTML=`Laser: <b>verde (520–532 nm)</b> · Medidas feitas com: <b>${srcs.length?esc(srcs.join(' e ')):'—'}</b>${srcs.includes('câmera ao vivo')?` · Travado na câmera: <b>${locks.length?esc(locks.join(', ')):'nada (o celular não permitiu)'}</b>`:''}`;
+  // tabela
+  $('#tb').innerHTML=list.map(o=>{const z=zone(o.agit),off=st.off.includes(o.id);return `<tr class="${off?'off':''}"><td class="noprint"><input type="checkbox" class="inc" data-id="${o.id}" ${off?'':'checked'} aria-label="Usar ${esc(o.name)}"></td><td>${esc(o.name)}${o.ref?' <small>(ref.)</small>':''}</td><td>${o.min!=null?fmin(o.min):'—'}</td><td><b>${fmt(o.agit)}</b></td><td><span class="lv" style="background:${ZN[z].h};color:${ZN[z].k}">${ZN[z].n}</span></td><td>${o.ref?'ref.':ref?fmt(o.agit/rA(ref),1)+'×':'—'}</td><td>${o.guess!=null?ZN[o.guess].n+(o.guess===z?' ✓':''):'—'}</td><td>${qualTxt(o)==='boa'?'<span class="ok">✓ boa</span>':'<span class="wn">⚠ aviso</span>'}</td></tr>`}).join('');
+  // barras
+  const B=lastBy(U);
+  $('#bars').innerHTML=B.map(o=>`<div class="rb"><b title="${esc(lbl(o))}">${esc(lbl(o))}</b><div class="tr"><i style="width:${Math.max(1,Math.min(100,o.agit))}%;background:${o.ref?'#8b938f':ZN[zone(o.agit)].h}"></i></div><span>${fmt(o.agit)}${o.ref?' · ref.':ref?' · '+fmt(o.agit/rA(ref),1)+'×':''}</span></div>`).join('');
+  // linhas
+  const G=groups(U);$('#nolines').classList.toggle('hidden',G.length>0);$('#lines').classList.toggle('hidden',!G.length);
+  if(G.length){const all=G.flatMap(g=>g.a),m0=Math.min(...all.map(o=>o.min)),m1=Math.max(...all.map(o=>o.min)),ym=Math.max(10,Math.ceil(Math.max(...all.map(o=>o.agit))/10)*10);
+    const VW=printing?720:Math.max(360,Math.min(720,$('#lines').parentElement.clientWidth||720)),per=VW<520?1:3,lr=Math.ceil(G.length/per);$('#lines').setAttribute('viewBox',`0 0 ${VW} ${250+lr*20}`);
+    const L=50,R=VW-16,T=14+lr*20,Bt=200+lr*20,X=m=>L+(m1>m0?(m-m0)/(m1-m0):.5)*(R-L),Y=v=>Bt-(Bt-T)*Math.min(v,ym)/ym;let g='';
+    [[0,5,0],[5,15,1],[15,45,2],[45,ym,3]].forEach(([a,b,i])=>{if(a<ym)g+=`<rect x="${L}" y="${Y(Math.min(b,ym))}" width="${R-L}" height="${Y(a)-Y(Math.min(b,ym))}" fill="${ZN[i].h}" opacity=".10"/>`});
+    [0,ym/2,ym].forEach(t=>g+=`<line x1="${L}" x2="${R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#dce6e0"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end" font-size="15" fill="#4b5e55">${fmt(t)}</text>`);
+    (m1>m0?[m0,(m0+m1)/2,m1]:[m0]).forEach((m,i,A)=>g+=`<text x="${X(m)}" y="${Bt+20}" text-anchor="${A.length>1&&i===0?'start':A.length>1&&i===A.length-1?'end':'middle'}" font-size="15" fill="#4b5e55">min ${fmin(m)}</text>`);
+    g+=`<text x="${(L+R)/2}" y="${Bt+42}" text-anchor="middle" font-size="15" fill="#4b5e55">minuto da medida</text>`;
+    G.forEach((s,i)=>{const c=COLS[i%COLS.length];g+=`<polyline fill="none" stroke="${c}" stroke-width="3" points="${s.a.map(o=>X(o.min)+','+Y(o.agit)).join(' ')}"/>`+s.a.map(o=>`<circle cx="${X(o.min)}" cy="${Y(o.agit)}" r="5.5" fill="${c}" stroke="#fff" stroke-width="2"/>`).join('');
+      g+=`<rect x="${L+(i%per)*220}" y="${4+Math.floor(i/per)*20}" width="22" height="5" fill="${c}"/><text x="${L+28+(i%per)*220}" y="${11+Math.floor(i/per)*20}" font-size="15" font-weight="700" fill="#11201a">${esc(s.n.slice(0,24))}</text>`});
+    $('#lines').innerHTML=g}
+  // mapas
+  $('#maps').innerHTML=U.map(o=>`<figure>${o.map?`<img src="${o.map}" alt="Mapa de ${esc(o.name)}">`:'<div style="aspect-ratio:1;background:#eee;border-radius:6px"></div>'}<figcaption><b>${esc(o.name)}</b>${o.min!=null?'<br>min '+fmin(o.min):''} · ${fmt(o.agit)}</figcaption></figure>`).join('');
+  // palpites
+  const P=U.filter(o=>o.guess!=null),ok=P.filter(o=>o.guess===zone(o.agit));
+  $('#pal').innerHTML=P.length?`O grupo acertou <b>${ok.length} de ${P.length}</b> palpites.`+(P.length>ok.length?' Errou em: '+P.filter(o=>o.guess!==zone(o.agit)).map(o=>`${esc(lbl(o))} (achou "${ZN[o.guess].n}", deu "${ZN[zone(o.agit)].n}")`).join('; ')+'.':''):'Nenhum palpite foi registrado.';
+  // qualidade
+  const W=U.filter(o=>o.warns&&o.warns.length);
+  $('#qual').innerHTML=`<span class="ok">${U.length-W.length} gravação(ões) boa(s)</span>`+(W.length?` · <span class="wn">${W.length} com aviso</span>:<br>`+W.map(o=>`<b>${esc(lbl(o))}</b>: ${esc(o.warns.join(' '))}`).join('<br>'):'');
+}
+$('#tb').addEventListener('change',e=>{const id=+e.target.dataset.id;if(!id)return;st.off=e.target.checked?st.off.filter(x=>x!==id):[...st.off,id];save();render()});
+$('#wipe').onclick=()=>{if(!confirm('Apagar todas as respostas escritas pelo grupo?'))return;st.f={data:now.toLocaleDateString('pt-BR')};save();$$('.fld').forEach(el=>{el.value=st.f[el.dataset.f]||'';el.nextElementSibling.textContent=el.value})};
+render();
+addEventListener('beforeprint',()=>{printing=true;render()});addEventListener('afterprint',()=>{printing=false;render()});
+let rsz=0;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(render,200)});
+
+/* ---------- PDF ---------- */
+const T=s=>String(s??'').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[–—−]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/✓/g,'').replace(/⚠/g,'!').replace(/[^\u0000-ÿ]/g,'');
+const hex=c=>{if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]};
+const slug=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase().slice(0,40);
+function buildPdf(){
+  const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'a4'});const PW=210,PH=297,M=16,CW=PW-2*M;let y=M;
+  const U=used(),ref=refOf(U),F=st.f;
+  const col=c=>d.setTextColor(...hex(c)),fill=c=>d.setFillColor(...hex(c)),draw=c=>d.setDrawColor(...hex(c));
+  const ensure=h=>{if(y+h>PH-16){d.addPage();y=M}};
+  const font=(sz,b)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(sz)};
+  const lh=sz=>sz*0.42;
+  const para=(t,sz=10.5,b=false,c='#11201a',ind=0)=>{font(sz,b);col(c);for(const ln of d.splitTextToSize(T(t),CW-ind)){ensure(lh(sz)+1);d.text(ln,M+ind,y+lh(sz));y+=lh(sz)+0.9}};
+  const head=t=>{ensure(16);y+=5;font(13,true);col('#0b4a33');d.text(T(t),M,y+5);y+=7.5;draw('#dce6e0');d.setLineWidth(.5);d.line(M,y,PW-M,y);y+=3.5};
+  const ans=(q,v)=>{para(q,10.5,true);if(v&&v.trim())para(v,10.5,false,'#11201a',2);else para('(sem resposta)',10.5,false,'#8a9a91',2);y+=1.5};
+  // cabeçalho
+  fill('#0b4a33');d.rect(0,0,PW,5,'F');
+  font(20,true);col('#11201a');d.text('Relatório do experimento',M,y+7);font(10,false);col('#4b5e55');d.text(T('Medindo a movimentação de amostras com laser'),M,y+13);
+  font(12,true);col('#0b4a33');d.text('Luz Viva',PW-M,y+6,{align:'right'});font(8.5,false);col('#4b5e55');d.text(T('gerado em '+now.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})),PW-M,y+11,{align:'right'});
+  y+=17;draw('#0b4a33');d.setLineWidth(1.2);d.line(M,y,PW-M,y);y+=2;
+  const on=k=>!!st.parts[k];
+  if(on(1)){head('1. Identificação');const kv=[['Escola',F.escola],['Turma',F.turma],['Grupo',F.grupo],['Data',F.data]];for(const [k,v] of kv){font(10.5,true);col('#11201a');ensure(6);d.text(k+':',M,y+4.4);font(10.5,false);const ls=d.splitTextToSize(T(v||'-'),CW-24);ls.forEach((l,i)=>{if(i)ensure(5);d.text(l,M+24,y+4.4);y+=5})}}
+  if(on(2)){head('2. Pergunta e hipótese');ans('O que queremos descobrir?',F.pergunta);ans('O que achamos que vai acontecer, e por quê?',F.hipotese)}
+  if(on(3)){head('3. Montagem');const srcs=[...new Set(U.map(o=>o.src).filter(Boolean))],locks=[...new Set(U.flatMap(o=>o.lock||[]))];
+    para('Laser: verde (520-532 nm). Medidas feitas com: '+(srcs.join(' e ')||'-')+'.'+(srcs.includes('câmera ao vivo')?' Travado na câmera: '+(locks.join(', ')||'nada (o celular não permitiu)')+'.':''));
+    para('Luz da sala: '+(F.luz||'-'));para('Outras condições: '+(F.cond||'-'))}
+  if(on(4)){head('4. Resultados');
+    const cols=[['Amostra',58,'l'],['Minuto',16,'r'],['Nota',14,'r'],['Nível',22,'c'],['x referência',24,'r'],['Palpite',20,'r'],['Gravação',24,'r']];
+    const row=(cells,bold,hdr)=>{ensure(7);let x=M;cells.forEach((c,i)=>{const [_,w,a]=cols[i];if(i===3&&!hdr){const z=c;fill(ZN[z].h);d.roundedRect(x+2,y+1.2,w-4,4.6,2.3,2.3,'F');font(8.5,true);col(ZN[z].k);d.text(ZN[z].n,x+w/2,y+4.6,{align:'center'})}else{font(hdr?8.5:9.5,bold||hdr);col(hdr?'#4b5e55':'#11201a');const t=T(i===3?(hdr?c:''):c);const s=d.splitTextToSize(t,w-2)[0]||'';d.text(s,a==='l'?x:a==='r'?x+w-1:x+w/2,y+4.6,{align:a==='l'?'left':a==='r'?'right':'center'})}x+=w});y+=7;draw('#dce6e0');d.setLineWidth(.3);d.line(M,y,M+cols.reduce((s,c)=>s+c[1],0),y)};
+    row(cols.map(c=>c[0]),false,true);
+    U.forEach(o=>{const z=zone(o.agit);row([o.name+(o.ref?' (ref.)':''),o.min!=null?fmin(o.min):'-',fmt(o.agit),z,o.ref?'ref.':ref?fmt(o.agit/rA(ref),1)+'x':'-',o.guess!=null?ZN[o.guess].n:'-',qualTxt(o)])});
+    y+=2;legend()}
+  function legend(){ensure(7);let x=M;font(8.5,false);ZN.forEach((z,i)=>{const t=T(`${z.n} movimentação (${RANGES[i]})`);fill(z.h);d.rect(x,y+1.4,3.2,3.2,'F');col('#4b5e55');d.text(t,x+4.6,y+4.3);x+=4.6+d.getTextWidth(t)+5});y+=7}
+  if(on(5)){const nb=lastBy(U).length;if(nb*8.5+30<PH-2*M)ensure(nb*8.5+30);head('5. Comparação das amostras');para('Para cada amostra, a última medida feita.',9,false,'#4b5e55');y+=1;
+    const B=lastBy(U),NX=M,BX=M+62,BW=82;B.forEach(o=>{ensure(9);font(9.5,true);col('#11201a');d.text(d.splitTextToSize(T(lbl(o)),58)[0],NX,y+5.4);fill('#eef6f1');d.rect(BX,y+1.5,BW,5.5,'F');fill(o.ref?'#8b938f':ZN[zone(o.agit)].h);d.rect(BX,y+1.5,Math.max(.8,BW*Math.min(100,o.agit)/100),5.5,'F');font(9.5,false);d.text(T(fmt(o.agit)+(o.ref?' · ref.':ref?' · '+fmt(o.agit/rA(ref),1)+'x':'')),BX+BW+3,y+5.4);y+=8.5});y+=1;legend()}
+  if(on(6)){head('6. Movimentação ao longo do tempo');const G=groups(U);
+    if(!G.length)para('Para este gráfico, meçam a mesma amostra (com o mesmo nome) em pelo menos dois minutos diferentes.',10,false,'#4b5e55');
+    else{const h=72;ensure(h+12);const all=G.flatMap(g=>g.a),m0=Math.min(...all.map(o=>o.min)),m1=Math.max(...all.map(o=>o.min)),ym=Math.max(10,Math.ceil(Math.max(...all.map(o=>o.agit))/10)*10);
+      // legenda das séries
+      let lx=M+12;font(9,true);G.forEach((s,i)=>{const c=COLS[i%COLS.length];if(lx>PW-M-40){lx=M+12;y+=5}fill(c);d.rect(lx,y+2,6,1.4,'F');col('#11201a');const t=T(s.n.slice(0,30));d.text(t,lx+8,y+3.4);lx+=8+d.getTextWidth(t)+8});y+=7;
+      const L=M+12,R=PW-M,T0=y,Bt=y+h-14,X=m=>L+(m1>m0?(m-m0)/(m1-m0):.5)*(R-L),Y=v=>Bt-(Bt-T0)*Math.min(v,ym)/ym;
+      [[0,5,0],[5,15,1],[15,45,2],[45,ym,3]].forEach(([a,b,i])=>{if(a>=ym)return;const c=hex(ZN[i].h).map(v=>Math.round(255-(255-v)*.12));d.setFillColor(...c);d.rect(L,Y(Math.min(b,ym)),R-L,Y(a)-Y(Math.min(b,ym)),'F')});
+      font(8.5,false);col('#4b5e55');draw('#dce6e0');d.setLineWidth(.3);[0,ym/2,ym].forEach(t=>{d.line(L,Y(t),R,Y(t));d.text(fmt(t),L-2,Y(t)+1.2,{align:'right'})});
+      (m1>m0?[m0,(m0+m1)/2,m1]:[m0]).forEach(m=>d.text('min '+T(fmin(m)),X(m),Bt+5,{align:'center'}));d.text('minuto da medida',(L+R)/2,Bt+10,{align:'center'});
+      G.forEach((s,i)=>{const c=COLS[i%COLS.length];draw(c);d.setLineWidth(.8);for(let k=1;k<s.a.length;k++)d.line(X(s.a[k-1].min),Y(s.a[k-1].agit),X(s.a[k].min),Y(s.a[k].agit));fill(c);s.a.forEach(o=>d.circle(X(o.min),Y(o.agit),1.2,'F'))});
+      y=Bt+13}}
+  if(on(7)){head('7. Mapas de movimentação');const per=5,gap=4,w=(CW-gap*(per-1))/per;let i=0;
+    for(const o of U){if(i%per===0){ensure(w+10)}const x=M+(i%per)*(w+gap);if(o.map){try{d.addImage(o.map,'PNG',x,y,w,w)}catch(e){}}font(7.5,true);col('#11201a');d.text(d.splitTextToSize(T(o.name),w)[0],x+w/2,y+w+3.5,{align:'center'});font(7.5,false);d.text(T((o.min!=null?'min '+fmin(o.min)+' · ':'')+fmt(o.agit)),x+w/2,y+w+7,{align:'center'});i++;if(i%per===0)y+=w+10}
+    if(i%per)y+=w+10;para('Claro = parado · escuro = muita movimentação · cinza = escuro demais para medir.',8.5,false,'#4b5e55')}
+  if(on(8)){head('8. Palpites');const P=U.filter(o=>o.guess!=null),ok=P.filter(o=>o.guess===zone(o.agit));
+    para(P.length?`O grupo acertou ${ok.length} de ${P.length} palpites.`+(P.length>ok.length?' Errou em: '+P.filter(o=>o.guess!==zone(o.agit)).map(o=>`${lbl(o)} (achou "${ZN[o.guess].n}", deu "${ZN[zone(o.agit)].n}")`).join('; ')+'.':''):'Nenhum palpite foi registrado.')}
+  if(on(9)){head('9. Qualidade das gravações');const W=U.filter(o=>o.warns&&o.warns.length);para(`${U.length-W.length} gravação(ões) boa(s) · ${W.length} com aviso.`);W.forEach(o=>para(lbl(o)+': '+o.warns.join(' '),9.5,false,'#8a4b00',2))}
+  if(on(10)){head('10. Conclusão');QS.forEach(([k,q])=>ans(q,F[k]))}
+  if(on(11)){head('11. Como o app mede');para(COMO,9.5)}
+  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);font(8,false);col('#4b5e55');d.text(T('Luz Viva · medidor de movimentação com laser · método de Fujii et al., Applied Optics 26, 5321 (1987)'),M,PH-8);d.text(`página ${i} de ${n}`,PW-M,PH-8,{align:'right'})}
+  const who=slug(F.grupo||F.turma||'grupo')||'grupo';
+  return{blob:d.output('blob'),fn:`relatorio-luz-viva_${who}_${now.toISOString().slice(0,10)}.pdf`};
+}
+let framed=true;try{framed=window.self!==window.top}catch(e){}
+const msg=t=>{$('#msg').textContent=t};
+const getPdf=()=>{if(!window.jspdf){msg('Não consegui carregar o gerador de PDF. Abra esta página com internet uma vez.');return null}if(!used().length){msg('Não há medidas marcadas para o relatório.');return null}try{return buildPdf()}catch(e){msg('Algo deu errado ao montar o PDF.');return null}};
+const download=({blob,fn})=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+const fileOk=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){return false}})();
+$('#bShare').classList.toggle('hidden',!fileOk);$('#bWa').classList.toggle('hidden',fileOk);$('#bMail').classList.toggle('hidden',fileOk);
+const shareText=()=>`Relatório do experimento Luz Viva${st.f.grupo?' - grupo: '+st.f.grupo:''}${st.f.turma?' ('+st.f.turma+')':''}.`;
+$('#bPdf').onclick=()=>{const p=getPdf();if(!p)return;if(framed){msg('Para baixar, abra o site pelo link do GitHub.');return}download(p);msg('PDF baixado: '+p.fn)};
+$('#bShare').onclick=async()=>{const p=getPdf();if(!p)return;try{await navigator.share({files:[new File([p.blob],p.fn,{type:'application/pdf'})],title:'Relatório Luz Viva',text:shareText()});msg('')}catch(e){if(e&&e.name!=='AbortError')msg('Não consegui compartilhar daqui. Use "Baixar PDF" e anexe o arquivo.')}};
+$('#bWa').onclick=()=>{const p=getPdf();if(!p)return;if(!framed)download(p);msg('O PDF foi baixado. No WhatsApp, use o clipe 📎 para anexar o arquivo.');window.open('https://wa.me/?text='+encodeURIComponent(shareText()+' O PDF vai em anexo.'),'_blank','noopener')};
+$('#bMail').onclick=()=>{const p=getPdf();if(!p)return;if(!framed)download(p);msg('O PDF foi baixado. Anexe o arquivo ao e-mail antes de enviar.');location.href='mailto:?subject='+encodeURIComponent('Relatório Luz Viva')+'&body='+encodeURIComponent(shareText()+'\n\nO relatório em PDF vai em anexo.')};
+$('#bPrint').onclick=()=>{printing=true;render();window.print()};
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!framed)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

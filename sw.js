@@ -1,8 +1,8 @@
 // Luz Viva: guarda o site no aparelho para funcionar sem internet.
 // Páginas do próprio site: tenta a rede primeiro (para receber atualizações) e usa a cópia guardada
 // se a rede falhar ou demorar mais de 3 s. Fontes do Google: usa a cópia guardada primeiro.
-const C='luzviva-v3';
-const BASE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const C='luzviva-v4';
+const BASE=['./','./index.html','./relatorio.html','./vendor/jspdf.umd.min.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const put=(r,res)=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res};

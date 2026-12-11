@@ -9,6 +9,8 @@ Abra o site no navegador do celular (Chrome ou Safari). Meça primeiro uma **ref
 - **Medir com a câmera (ao vivo):** o app abre a câmera traseira, tenta travar brilho, foco e cor (quando o celular permite) e mostra quatro medidores antes da medida: luz, branco demais, pontinhos e "tudo firme?". Quando o celular permite, aparecem controles de brilho e zoom.
 - **Escolher da galeria:** para vídeos já gravados com o app da câmera.
 
+No fim da aba de resultados, **Gerar relatório** abre uma página separada (`relatorio.html`) onde o grupo escreve identificação, pergunta, hipótese e conclusão; o app completa com a tabela, os gráficos, os palpites e a qualidade das gravações. O relatório sai em PDF para baixar, imprimir ou compartilhar (WhatsApp, e-mail).
+
 Tudo é calculado no próprio aparelho: nenhum vídeo é enviado para a internet. Depois de aberto uma vez com internet, o site fica guardado e **funciona sem rede**. Em aparelhos mais simples, o app usa uma área menor e lê o vídeo mais devagar.
 
 ## O que o app calcula
@@ -17,6 +19,10 @@ Tudo é calculado no próprio aparelho: nenhum vídeo é enviado para a internet
 - **Mapa de movimentação:** o mesmo cálculo, pixel a pixel.
 - **Imagens para baixar:** resultado, mapa, fita do tempo, gráfico no vídeo, evolução nos minutos e comparação, com o nome da amostra.
 - **Fita do tempo (THSP), momento de inércia e média das diferenças absolutas:** na seção "Para o professor".
+
+## Bibliotecas
+
+- [jsPDF](https://github.com/parallax/jsPDF) 2.5.2 (licença MIT), em `vendor/`, para gerar o PDF do relatório.
 
 ## Referências
 

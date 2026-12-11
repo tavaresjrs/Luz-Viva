@@ -78,6 +78,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-within,
 .g0{border-color:var(--still)!important}.g1{border-color:var(--calm)!important}.g2{border-color:var(--mid)!important}.g3{border-color:var(--hot)!important}
 button.sm{font-size:14px;min-height:40px;padding:6px 14px}
 .dlrow{margin:8px 0 0}
+.relcta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:16px;padding:14px 16px;margin-top:20px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .busy{display:flex;gap:16px;align-items:center;background:var(--soft);border-radius:16px;padding:14px;margin-top:12px}
 .busy canvas{width:96px;height:96px;border-radius:12px;background:#000;image-rendering:pixelated;flex:none}
 .prog{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0}
@@ -273,6 +275,10 @@ th:first-child,td:first-child{text-align:left}
       <div class="fig" id="cv2"><svg></svg></div>
       <div class="row dlrow" data-k="min"></div>
     </div>
+  </div>
+  <div class="relcta">
+    <div><b>Terminou as medidas?</b><br><span class="mut">Monte o relatório do grupo com as respostas e baixe em PDF.</span></div>
+    <a class="btn pri" href="relatorio.html">📝 Gerar relatório</a>
   </div>
 </section>
 
@@ -505,7 +511,7 @@ $('#go').onclick=async()=>{
     if(live&&g.drops/Math.max(1,g.N)>0.1)warns.push('O celular não conseguiu acompanhar todos os quadros. Feche outros apps e meça de novo, ou grave com o app da câmera e use "Escolher da galeria".');
     if(r.moved>0.08)warns.push('Parece que o celular ou a amostra se mexeu. Grave de novo sem encostar na mesa.');
     const mn=$('#mn').value.trim();
-    const it={gv:2,id:Date.now(),name:($('#nm').value.trim()||'Amostra').slice(0,40),ref:$('#isref').checked,min:mn===''?null:+mn,guess,
+    const it={gv:2,src:live?'câmera ao vivo':'galeria',lock:live?camLock.slice():[],id:Date.now(),name:($('#nm').value.trim()||'Amostra').slice(0,40),ref:$('#isref').checked,min:mn===''?null:+mn,guess,
       agit:r.agit,fujii:r.fujii,im:r.im,avd:r.avd,contr:r.contr,n:g.N,fps:g.fps,drops:g.drops,warns,curve:r.curve,
       map:toURL(r.map,g.S,g.S),fita:toURL(r.fita,g.N,r.R),when:new Date().toLocaleString('pt-BR')};
     list.push(it);selId=it.id;save();
@@ -520,7 +526,7 @@ $('#go').onclick=async()=>{
 /* ---------- Câmera ao vivo ---------- */
 const cam=document.createElement('video');cam.muted=true;cam.playsInline=true;cam.setAttribute('playsinline','');cam.setAttribute('muted','');
 cam.style.cssText=v.style.cssText;document.body.appendChild(cam);
-let stream=null,track=null,capturing=false,lastDraw=0,lastMeter=0,hist=[],found=false,expoCap=null,zoomCap=null;
+let camLock=[],stream=null,track=null,capturing=false,lastDraw=0,lastMeter=0,hist=[],found=false,expoCap=null,zoomCap=null;
 const mc=document.createElement('canvas'),mx2=mc.getContext('2d',{willReadFrequently:true});
 const setM=(id,l,t)=>{const e=$(id);e.dataset.l=l;e.querySelector('span').textContent=t};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -583,6 +589,7 @@ async function lockCam(){
   if(caps.exposureMode&&caps.exposureMode.includes('manual')){const c={exposureMode:'manual'};if(st.exposureTime)c.exposureTime=st.exposureTime;await tryA(c,'exposureMode','brilho')}
   if(caps.focusMode){if(caps.focusMode.includes('manual')){const c={focusMode:'manual'};if(st.focusDistance!=null)c.focusDistance=st.focusDistance;await tryA(c,'focusMode','foco')}else if(caps.focusMode.includes('single-shot'))await tryA({focusMode:'single-shot'},'focusMode','foco')}
   if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('manual')){const c={whiteBalanceMode:'manual'};if(st.colorTemperature)c.colorTemperature=st.colorTemperature;await tryA(c,'whiteBalanceMode','cor')}
+  camLock=got.slice();
   $('#lockinfo').textContent=got.length?`🔒 Travado neste celular: ${got.join(', ')}.`+(got.includes('brilho')?'':' O brilho não pôde ser travado: fique de olho em "Tudo firme?".'):'Este celular não deixou o site travar a câmera. Fique de olho em "Tudo firme?": se ficar vermelho, a medida pode sair errada.';
   const n=track.getSettings?track.getSettings():{};
   expoCap=got.includes('brilho')&&caps.exposureTime&&caps.exposureTime.max>caps.exposureTime.min?caps.exposureTime:null;
